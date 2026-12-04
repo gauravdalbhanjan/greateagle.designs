@@ -118,9 +118,24 @@
 
   /* Place every callout button outside the card: header items in a row above,
      metric items in a row below, with the kit's leader line back to its anchor. */
+  /* Keep the desktop arrangement on every screen: below the design width the
+     card is laid out at 640px and scaled down as one piece, never reflowed. */
+  var DESIGN_W = 640;
+  function fitCard(fig) {
+    var stage = fig.querySelector('.mpc-stage'), card = fig.querySelector('.mpc');
+    card.classList.remove('is-scaled'); card.style.width = ''; card.style.transform = ''; stage.style.height = '';
+    var avail = stage.clientWidth;
+    if (!avail || avail >= DESIGN_W) return;
+    var s = avail / DESIGN_W;
+    card.classList.add('is-scaled');
+    card.style.width = DESIGN_W + 'px';
+    card.style.transform = 'scale(' + s + ')';
+    stage.style.height = Math.ceil(card.offsetHeight * s) + 'px';
+  }
   function layout(fig) {
     var frame = fig.querySelector('.mpc-frame'), card = fig.querySelector('.mpc');
     if (!frame || !card) return;
+    fitCard(fig);
     var fr = frame.getBoundingClientRect(), cr = card.getBoundingClientRect();
     if (!fr.width) return;
     var W = fr.width, GAP = 34, OFF = 40;

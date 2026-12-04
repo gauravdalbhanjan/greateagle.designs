@@ -205,10 +205,13 @@
 
 .mpc-notes strong { font-weight: 600; }
 
+/* Narrow screens keep the desktop arrangement: metric-card.js renders the card
+   at a fixed 640px design width and scales it down to fit (see fitCard). */
+.mpc-stage { position: relative; }
+.mpc.is-scaled { transform-origin: 0 0; }
+.mpc.is-scaled .mpc-head, .mpc.is-scaled .mpc-left, .mpc.is-scaled .mpc-right, .mpc.is-scaled .mpc-metrics { flex-wrap: nowrap; }
 @media (max-width: 600px) {
   .mpc-frame { padding: 70px 12px; }
-  .mpc { padding: 14px 12px; }
-  .mpc-metrics { flex-direction: column; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mpc, .mpc-badge, .mpc-cur, .mpc-dot { transition: none; }
