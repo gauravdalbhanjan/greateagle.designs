@@ -15,8 +15,8 @@ var PROJECTS = [
     role: 'Product designer and front-end builder',
     services: ['product', 'ai'] },
   { id: 'souschef-brand', href: 'home/souschef-brand.html',
-    img: 'assets/thumbnails/env/souschef-product-line.webp',
-    poster: 'assets/thumbnails/env/souschef-product-line.webp',
+    img: 'assets/thumbnails/env/souschef-brand-card.webp',      /* from assets/og/souschef-brand.jpg */
+    poster: 'assets/thumbnails/env/souschef-brand-card.webp',
 name: 'SousChef product line and brand',
     desc: 'One study of the ideal fast food experience, turned into kiosks, a device, an app and a brand.',
     cats: ['Product line', 'Service design'], status: 'LIVE · APP', chips: ['Concept → prototype → live', '2 kiosks · 1 device · 1 app · 1 brand'],

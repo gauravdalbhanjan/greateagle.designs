@@ -177,11 +177,11 @@
      ══════════════════════════════════════════════════════════════ */
   var POSTER_MAP = {
     'opex':          'assets/thumbnails/env/opex.webp',
-    'sous-chef':     'assets/thumbnails/env/souschef-lite-devices.webp',  /* phone + tablet still; hover GIF unchanged */
-    'alexa':         'assets/thumbnails/env/alexa.webp',
+    'sous-chef':     'assets/thumbnails/env/sous-chef-lite-devices-2.webp',  /* from assets/og/sous-chef-device new.jpg; hover GIF unchanged */
+    'alexa':         'assets/thumbnails/env/alexa-devices.webp',            /* from assets/og/alexa-virtual-assistant.pre-full new.jpg; hover GIF unchanged */
     'bmw':           'assets/thumbnails/env/bmw.webp',
     'comment-panel': 'assets/thumbnails/env/comment-panel.webp',
-    'metrics':       'assets/thumbnails/env/metrics.webp',
+    'metrics':       'assets/thumbnails/env/metrics-card.webp',   /* first frame of the hover GIF, centre-cropped like the GIF */
     'origami':       'assets/thumbnails/origami-opening.webp'  /* opening frame of the GIF */
   };
   /* Projects that keep their still on hover (none right now). */
