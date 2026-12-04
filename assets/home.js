@@ -179,7 +179,7 @@
     'opex':          'assets/thumbnails/env/opex.webp',
     'sous-chef':     'assets/thumbnails/env/sous-chef-lite-devices-2.webp',  /* from assets/og/sous-chef-device new.jpg; hover GIF unchanged */
     'alexa':         'assets/thumbnails/env/alexa-devices.webp',            /* from assets/og/alexa-virtual-assistant.pre-full new.jpg; hover GIF unchanged */
-    'bmw':           'assets/thumbnails/env/bmw.webp',
+    'bmw':           'assets/BMW/web/after-redesign.webp',   /* same redesign photo as Fig. 2.1; hover GIF unchanged */
     'comment-panel': 'assets/thumbnails/env/comment-panel.webp',
     'metrics':       'assets/thumbnails/env/metrics-card.webp',   /* first frame of the hover GIF, centre-cropped like the GIF */
     'origami':       'assets/thumbnails/origami-opening.webp'  /* opening frame of the GIF */
