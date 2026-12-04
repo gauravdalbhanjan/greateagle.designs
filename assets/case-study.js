@@ -7,6 +7,24 @@
 (function () {
   'use strict';
 
+  /* Router: a data file with `layout: "sketchbook"` is rendered by the
+     Engineer's sketchbook kit (assets/sketchbook.js) instead of this file.
+     Every other case study keeps using the renderer below, unchanged. */
+  const CS_SELF = document.currentScript && document.currentScript.src;
+  function loadSketchbookKit() {
+    if (!CS_SELF) return;
+    const base = CS_SELF.replace(/case-study\.js.*$/, '');
+    document.querySelectorAll('.cs-back, .scroll-progress').forEach(function (n) { n.remove(); });
+    document.body.classList.remove('cs-page');
+    document.body.classList.add('sb-page');
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = base + 'sketchbook.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = base + 'sketchbook.js';
+    document.body.appendChild(js);
+  }
+
   // Escape stray < > and stray & — but PRESERVE valid HTML entities the data
   // intentionally uses (e.g. &mdash; &ndash; &rarr; &amp; &#123;).
   const esc = s => String(s == null ? '' : s)
@@ -1166,6 +1184,7 @@
   function render(d) {
     const root = document.getElementById('cs-root');
     if (!root || !d) return;
+    if (d.layout === 'sketchbook') { loadSketchbookKit(); return; }
     document.title = (d.title && d.title.headline ? d.title.headline.replace(/[*\[\]]/g, '') : d.name) + ' — Gaurav Dalbhanjan';
 
     // Section render order + their nav keys (some produce no nav entry).

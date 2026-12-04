@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SousChef Logo Studio</title>
+  <!-- Self-contained: no CDN scripts, no web fonts. Safe under the portfolio's CSP. -->
+  <style>
+    :root {
+      --orange: #FF2A00;      /* portfolio orange: field + cut-outs */
+      --amber:  #FFE7A3;      /* light SousChef amber: the figure */
+      --bg: #111113; --panel: #18181B; --line: #2A2A30; --text: #F4F4F5; --muted: #A1A1AA;
+      --paper: #F4F1EA; --blueprint: #0F1419;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    ::selection { background: var(--orange); color: var(--amber); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+             padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+    h1 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgba(255,42,0,.2); }
+    h1 small { color: var(--muted); font-weight: 400; }
+    .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    .seg button { font: 600 12px var(--sans); color: var(--muted); background: none; border: 0; padding: 8px 12px;
+                  border-radius: 8px; cursor: pointer; min-height: 36px; }
+    .seg button[aria-pressed="true"] { background: var(--orange); color: var(--amber); }
+    .seg button:focus-visible, button:focus-visible, select:focus-visible, label:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .label { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+    .hero { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 0 32px; }
+    .icon { position: relative; background: var(--orange); overflow: hidden;
+            transition: border-radius .35s cubic-bezier(.22,1,.36,1); }
+    .icon svg { width: 100%; height: 100%; display: block; }
+    .icon.square { border-radius: 0; }
+    .icon.squircle { border-radius: 22.37%; }
+    .icon.circle { border-radius: 50%; }
+    #hero { width: min(300px, 72vw); aspect-ratio: 1; box-shadow: 0 25px 60px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); }
+    /* Android maskable safe zone: everything important must sit inside the central 80% circle */
+    .safe { position: absolute; inset: 10%; border-radius: 50%; border: 2px dashed rgba(255,255,255,.85);
+            pointer-events: none; display: none; }
+    body.show-safe .safe { display: block; }
+    .check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .check input { accent-color: var(--orange); width: 16px; height: 16px; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .card-head span:last-child { font-size: 12px; color: var(--muted); }
+
+    .sizes { border-radius: 12px; padding: 14px; display: flex; align-items: flex-end; justify-content: space-around; gap: 8px; }
+    .sizes.paper { background: var(--paper); color: #55524B; }
+    .sizes.dark { background: var(--blueprint); color: #A8A39A; }
+    .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .sizes figcaption { font: 500 11px var(--mono); }
+
+    .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .swatch { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: #0E0E10;
+              border: 1px solid var(--line); color: var(--text); cursor: pointer; text-align: left; font: inherit; min-height: 52px; }
+    .swatch:hover { border-color: var(--amber); }
+    .chip { width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+    .swatch b { display: block; font: 600 12px var(--mono); }
+    .swatch small { color: var(--muted); font-size: 11px; }
+    .contrast { font: 500 12px var(--mono); color: var(--muted); padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); }
+    .contrast strong { color: var(--amber); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn { flex: 1 1 140px; min-height: 42px; padding: 10px 14px; border-radius: 12px; border: 0; cursor: pointer;
+           font: 600 12px var(--sans); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn.ghost { background: #27272A; color: var(--text); }
+    .btn.ghost:hover { background: #3F3F46; }
+    .btn.primary { background: var(--orange); color: var(--amber); }
+    .btn.primary:hover { filter: brightness(1.1); }
+    select { font: 500 12px var(--sans); color: var(--text); background: #0E0E10; border: 1px solid var(--line);
+             border-radius: 10px; padding: 9px 10px; min-height: 42px; }
+
+    .drawer { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .drawer-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .link { background: none; border: 0; color: var(--text); font: 600 12px var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+    .link svg { transition: transform .2s; }
+    .link[aria-expanded="true"] svg { transform: rotate(180deg); }
+    pre { margin: 0; padding: 16px; max-height: 320px; overflow: auto; background: #141416; color: #D4D4D8; font: 12px/1.6 var(--mono); }
+
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 16px; border-radius: 12px;
+             background: #27272A; color: var(--amber); font-size: 12px; font-weight: 600; border: 1px solid #3F3F46;
+             opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+    #toast.on { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .icon { transition: none; } .link svg { transition: none; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1><span class="dot" aria-hidden="true"></span>SousChef <small>Logo Studio</small></h1>
+    <div class="seg" role="group" aria-label="Icon shape">
+      <button type="button" data-shape="square" aria-pressed="true">Square (full-bleed)</button>
+      <button type="button" data-shape="squircle" aria-pressed="false">iOS squircle</button>
+      <button type="button" data-shape="circle" aria-pressed="false">Android circle</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="Logo preview">
+      <div id="hero" class="icon square">
+        <svg id="master-logo-svg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SousChef mark: a chef in a toque giving the chef's kiss, light amber on orange">
+      <rect width="1000" height="1000" fill="#FF2A00"/>
+      <rect width="1000" height="1000" fill="#FF2A00"/>
+      <path d="M 274 438 L -5 556 L -5 771 L 14 832 L 66 694 L 52 656 L 96 641 C 143 554 205 486 274 438 Z" fill="#FFE7A3"/>
+      <path d="M -5 1005
+      C 15 745 108 518 298 424
+      C 340 403 382 387 416 376
+      L 496 426
+      C 513 437 516 455 505 478
+      L 484 521
+      L 382 643
+      L 288 1005 Z" fill="#FFE7A3"/>
+      <path d="M 284 432 C 122 528 38 726 -2 958" fill="none" stroke="#FF2A00" stroke-width="8.5" stroke-linecap="round"/>
+      <ellipse cx="482" cy="456" rx="10" ry="12" transform="rotate(14 482 456)" fill="#FF2A00"/>
+      <ellipse cx="332" cy="732" rx="9.5" ry="12" transform="rotate(14 332 732)" fill="#FF2A00"/>
+      <ellipse cx="293" cy="890" rx="9.5" ry="12" transform="rotate(14 293 890)" fill="#FF2A00"/>
+      <path d="M 452 364
+      L 468 349
+      C 480 361 493 367 506 367
+      C 514 385 526 396 546 402
+      L 516 440
+      C 515 412 501 392 452 364 Z" fill="#FFE7A3"/>
+      <path fill-rule="evenodd" d="
+      M 492 238
+      L 568 192
+      L 621 266
+      C 626 273 624 279 617 281
+      L 610 282
+      C 606 283 606 288 608 293
+      L 617 307
+      C 621 312 627 311 630 305
+      L 636 293
+      C 639 289 643 291 642 297
+      L 640 308
+      C 640 311 643 312 646 313
+      C 651 314 651 320 645 323
+      C 636 327 630 335 631 344
+      C 632 351 636 356 638 362
+      C 640 369 635 375 625 379
+      C 596 390 564 396 544 395
+      C 525 394 514 378 507 356
+      C 482 357 461 341 461 317
+      C 461 299 476 292 490 299
+      C 502 305 510 318 518 323
+      L 525 328
+      L 541 316
+      C 513 296 498 271 492 238
+      Z
+      M 498 313
+      C 485 304 470 311 472 326
+      C 474 341 492 351 505 347
+      C 509 346 508 340 503 341
+      C 493 343 482 335 480 326
+      C 479 318 487 314 494 319
+      C 497 321 494 326 491 325
+      C 488 324 486 328 489 331
+      C 494 335 501 332 502 325
+      C 503 320 501 316 498 313
+      Z" fill="#FFE7A3"/>
+      <path d="M 558 240 C 570 250 581 251 580 238 C 579 230 574 222 570 217" fill="none" stroke="#FF2A00" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 424 233
+      L 416 226
+      C 394 242 365 258 345 236
+      C 327 215 335 174 366 153
+      C 386 139 406 131 418 113
+      C 432 92 444 58 468 52
+      C 494 46 528 69 538 96
+      C 544 113 542 128 538 140
+      L 552 156
+      L 566 184
+      L 439 262
+      Z" fill="#FFE7A3"/>
+      <path d="M 422 225 C 446 211 467 193 486 171" fill="none" stroke="#FF2A00" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M 312 469
+      C 335 460 361 462 387 476
+      L 620 607
+      L 688 418
+      L 759 437
+      L 683 754
+      L 274 595
+      L 274 495
+      Z" fill="#FFE7A3"/>
+      <path d="M 312 469 C 335 460 361 462 387 476 L 484 531" fill="none" stroke="#FF2A00" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M 274 595 L 385 643" fill="none" stroke="#FF2A00" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M 702 415
+      L 713 383
+      C 702 364 696 344 693 326
+      C 690 314 673 306 661 298
+      C 653 293 656 284 667 285
+      C 683 286 697 296 710 308
+      C 722 318 742 318 758 306
+      C 786 286 828 244 867 207
+      C 874 201 886 206 883 213
+      C 851 258 794 333 768 370
+      C 757 386 750 404 743 428
+      Z" fill="#FFE7A3"/>
+      <path d="M 796 266 C 800 250 806 235 812 229 C 816 225 822 229 819 235 C 814 244 808 255 804 261 Z" fill="#FFE7A3"/>
+      <path d="M 816 250 C 824 234 834 221 843 215 C 848 212 853 216 849 221 C 841 229 831 239 823 246 Z" fill="#FFE7A3"/>
+        </svg>
+        <span class="safe" aria-hidden="true"></span>
+      </div>
+      <label class="check"><input type="checkbox" id="safe-toggle"> Show Android maskable safe zone (central 80%)</label>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="sizes-h">
+        <div class="card-head"><span class="label" id="sizes-h">App icon sizes</span><span>Paper and dark backgrounds</span></div>
+        <div class="sizes paper" data-bg="paper"></div>
+        <div class="sizes dark" data-bg="dark"></div>
+      </section>
+
+      <section class="card" aria-labelledby="pal-h">
+        <div class="card-head"><span class="label" id="pal-h">Two-colour palette</span><span>Click to copy</span></div>
+        <div class="swatches">
+          <button type="button" class="swatch" data-hex="#FF2A00"><span class="chip" style="background:#FF2A00"></span><span><b>#FF2A00</b><small>Portfolio orange · field + cut-outs</small></span></button>
+          <button type="button" class="swatch" data-hex="#FFE7A3"><span class="chip" style="background:#FFE7A3"></span><span><b>#FFE7A3</b><small>Light SousChef amber · figure</small></span></button>
+        </div>
+        <div class="contrast" id="contrast">Contrast …</div>
+
+        <span class="label">Export</span>
+        <div class="row">
+          <select id="png-size" aria-label="PNG size">
+            <option value="1024">1024 px (App Store)</option>
+            <option value="512">512 px (Play Store, manifest)</option>
+            <option value="192">192 px (manifest)</option>
+            <option value="180">180 px (apple-touch-icon)</option>
+          </select>
+          <label class="check"><input type="checkbox" id="mask-export"> Apply shape to PNG</label>
+        </div>
+        <div class="row">
+          <button type="button" class="btn ghost" id="btn-svg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFE7A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download SVG
+          </button>
+          <button type="button" class="btn primary" id="btn-png">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span id="png-label">Download 1024 px PNG</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section class="drawer">
+      <div class="drawer-head">
+        <button type="button" class="link" id="toggle-code" aria-expanded="false" aria-controls="code-drawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          Inspect standalone SVG / HTML
+        </button>
+        <button type="button" class="btn ghost" style="flex:0 0 auto" id="btn-copy">Copy code</button>
+      </div>
+      <div id="code-drawer" hidden><pre><code id="code-output"></code></pre></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const SHAPES = { square: 0, squircle: 0.2237, circle: 0.5 };   // corner radius as a fraction of the side
+  const SIZES = [96, 60, 40, 32];
+  const master = document.getElementById('master-logo-svg');
+  const hero = document.getElementById('hero');
+  let shape = 'square';
+
+  /* Size previews on paper and dark */
+  document.querySelectorAll('.sizes').forEach(row => {
+    SIZES.forEach(px => {
+      const fig = document.createElement('figure');
+      const box = document.createElement('div');
+      box.className = 'icon square';
+      box.style.width = box.style.height = px + 'px';
+      const clone = master.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.setAttribute('aria-hidden', 'true');
+      box.appendChild(clone);
+      const cap = document.createElement('figcaption');
+      cap.textContent = px + ' px';
+      fig.append(box, cap);
+      row.appendChild(fig);
+    });
+  });
+  const icons = () => document.querySelectorAll('.icon');
+
+  /* Live contrast check (WCAG 2.x) */
+  function lum(hex) {
+    const c = hex.match(/\w\w/g).map(v => parseInt(v, 16) / 255)
+      .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const r = ratio('#FFE7A3', '#FF2A00');
+  document.getElementById('contrast').innerHTML =
+    `Figure on field: <strong>${r.toFixed(2)} : 1</strong> · ${r >= 3 ? 'passes' : 'fails'} WCAG AA for graphics (3 : 1)`;
+
+  /* Toast + clipboard */
+  const toast = document.getElementById('toast');
+  function say(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 2200); }
+  async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); say(msg); }
+    catch (e) {
+      const ta = Object.assign(document.createElement('textarea'), { value: text });
+      ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); say(msg); } catch (_) { say('Could not copy automatically'); }
+      ta.remove();
+    }
+  }
+
+  /* Clean SVG string with real dimensions (some apps ignore viewBox-only SVGs) */
+  function svgString(size = 1024) {
+    const c = master.cloneNode(true);
+    c.removeAttribute('id');
+    c.setAttribute('width', size); c.setAttribute('height', size);
+    return new XMLSerializer().serializeToString(c);
+  }
+
+  /* Standalone snippet: radius always matches the selected shape */
+  function snippet() {
+    const radius = shape === 'circle' ? '50%' : shape === 'squircle' ? '22.37%' : '0';
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SousChef logo</title>
+  <style>
+    .souschef-icon { width: 280px; height: 280px; background: #FF2A00; overflow: hidden; border-radius: ${radius}; }
+    .souschef-icon svg { width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="souschef-icon">
+    ${svgString(512)}
+  </div>
+</body>
+</html>`;
+  }
+  const out = document.getElementById('code-output');
+  const refresh = () => { out.textContent = snippet(); };
+  refresh();
+
+  /* Shape toggle */
+  document.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+    shape = btn.dataset.shape;
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    icons().forEach(el => { el.classList.remove('square', 'squircle', 'circle'); el.classList.add(shape); });
+    refresh();
+  }));
+
+  /* Safe-zone overlay */
+  document.getElementById('safe-toggle').addEventListener('change', e => document.body.classList.toggle('show-safe', e.target.checked));
+
+  /* Swatches */
+  document.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => copy(s.dataset.hex, `Copied ${s.dataset.hex}`)));
+
+  /* Code drawer */
+  const tog = document.getElementById('toggle-code'), drawer = document.getElementById('code-drawer');
+  tog.addEventListener('click', () => { const open = drawer.hidden; drawer.hidden = !open; tog.setAttribute('aria-expanded', String(open)); });
+  document.getElementById('btn-copy').addEventListener('click', () => copy(snippet(), 'Copied SVG + HTML'));
+
+  /* Downloads */
+  function save(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  document.getElementById('btn-svg').addEventListener('click', () => {
+    save(new Blob([svgString(1024)], { type: 'image/svg+xml;charset=utf-8' }), 'souschef-logo.svg');
+    say('Exported souschef-logo.svg');
+  });
+
+  const sizeSel = document.getElementById('png-size'), pngLabel = document.getElementById('png-label');
+  sizeSel.addEventListener('change', () => { pngLabel.textContent = `Download ${sizeSel.value} px PNG`; });
+
+  document.getElementById('btn-png').addEventListener('click', () => {
+    const size = +sizeSel.value;
+    const masked = document.getElementById('mask-export').checked;
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([svgString(size)], { type: 'image/svg+xml;charset=utf-8' }));
+    img.onload = () => {
+      const cv = Object.assign(document.createElement('canvas'), { width: size, height: size });
+      const ctx = cv.getContext('2d');
+      if (masked && shape !== 'square') {               // transparent corners outside the chosen shape
+        const rr = SHAPES[shape] * size;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(0, 0, size, size, rr); else ctx.rect(0, 0, size, size);
+        ctx.clip();
+      }
+      ctx.drawImage(img, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => { save(b, `souschef-logo-${size}px${masked && shape !== 'square' ? '-' + shape : ''}.png`); say(`Exported ${size}×${size} PNG`); }, 'image/png');
+    };
+    img.onerror = () => say('Error exporting PNG');
+    img.src = url;
+  });
+</script>
+</body>
+</html>

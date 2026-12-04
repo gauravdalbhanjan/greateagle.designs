@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="SousChef mark: a chef in a toque, face lifted, giving the chef's kiss, in light amber on portfolio orange">
+  <defs>
+    <filter id="flat-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#7A1400" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="icon"><rect width="512" height="512" rx="113"/></clipPath>
+  </defs>
+  <g clip-path="url(#icon)">
+    <rect width="512" height="512" fill="#FF2A00"/>
+    <g filter="url(#flat-shadow)">
+      <path d="M -20 340 L 140 270 L 110 380 L -20 430 Z" fill="#F59E0B"/>
+      <path d="M 10 520 L 95 315 C 115 270 155 245 205 245 L 255 265 L 210 520 Z" fill="#FFE7A3"/>
+      <path d="M 135 335 L 225 385 L 205 520 L 115 520 Z" fill="#FBBF24"/>
+      <path d="M 192 242 L 256 268 L 248 286 L 182 258 Z" fill="#FF2A00"/>
+      <circle cx="222" cy="312" r="7" fill="#FF2A00"/>
+      <circle cx="195" cy="395" r="7" fill="#FF2A00"/>
+      <circle cx="178" cy="465" r="7" fill="#FF2A00"/>
+      <path d="M 215 215 L 265 205 L 260 265 L 205 245 Z" fill="#F59E0B"/>
+      <path d="M 225 165 L 285 135 L 318 178 C 324 185 322 192 313 196 L 326 204 C 330 208 326 215 318 217 L 324 225 C 327 230 322 237 312 240 L 265 250 C 235 252 215 230 225 165 Z" fill="#FFE7A3"/>
+      <path d="M 218 172 L 246 156 L 255 186 L 274 202 L 265 210 L 244 194 C 236 188 228 194 228 204 L 218 192 Z" fill="#FF2A00"/>
+      <path d="M 278 164 Q 288 176 294 160" fill="none" stroke="#FF2A00" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 205 160 L 278 122 L 290 142 L 216 180 Z" fill="#F59E0B"/>
+      <path d="M 205 160 C 175 165 155 140 165 115 C 172 95 192 92 205 85 C 210 60 238 45 262 58 C 285 70 288 98 278 122 Z" fill="#FFE7A3"/>
+      <path d="M 195 315 L 330 385 L 372 260 L 415 272 L 362 445 L 170 355 Z" fill="#FFE7A3"/>
+      <path d="M 378 262 L 382 222 L 354 202 C 348 197 354 188 363 192 L 394 206 L 442 152 C 448 146 456 152 451 159 L 422 196 L 458 158 C 464 152 472 158 466 166 L 414 232 L 408 270 Z" fill="#FFE7A3"/>
+    </g>
+  </g>
+</svg>

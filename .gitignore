@@ -58,3 +58,24 @@ client_secret_*.json
 .env
 .env.*
 
+
+# The Ideal Fast Food Experience (research): the working files hold interview data and
+# participant material. Never deploy or commit them. Only the published copies under
+# assets/fast-food-research/ (pages/, framework/, probes/, fast-food-magazine.pdf) are public.
+assets/fast-food-research/source/
+
+# Local backups made while editing (never deploy)
+*.pre-*.*
+*.kiro-revert.*
+# Raw source photo; the site uses assets/thumbnails/env/souschef-lite-devices.webp
+assets/sous-chef/2026/*.jfif
+# Raw source images (the site uses the .webp copies) and working files
+*.jfif
+*.xlsx
+*.legacy.*
+*.legacy-v1.*
+*.sketchbook-draft.*
+_*.cjs
+# Raw SCAD team research PDFs (names + raw participant material). Never publish.
+# The public magazine PDF lives in assets/fast-food-research/.
+assets/souschef-brand/*.pdf

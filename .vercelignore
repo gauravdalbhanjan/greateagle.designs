@@ -47,3 +47,14 @@ client_secret_*.json
 # Local-only helper scripts (OAuth token setup)
 scripts/
 
+
+# The Ideal Fast Food Experience (research): the working files hold interview data and
+# participant material. Never deploy or commit them. Only the published copies under
+# assets/fast-food-research/ (pages/, framework/, probes/, fast-food-magazine.pdf) are public.
+assets/fast-food-research/source/
+
+# Research source PDFs that were copied into the SousChef brand folder (cultural-probe prototypes and surveys,
+# greens and framework, the 57 MB affinitization, and a second copy of the magazine). Same rule as
+# assets/fast-food-research/source/: never deploy participant or working material. The published magazine
+# lives at assets/fast-food-research/fast-food-magazine.pdf.
+assets/souschef-brand/*.pdf

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
@@ -13,8 +13,9 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:image" content="https://greateagledesigns.com/assets/logo/GreatEagleDesigns_logo_Nov26.png" />
   <link rel="stylesheet" href="../assets/site.css" />
-  <link rel="stylesheet" href="../assets/search-menu.css" />
+  <link rel="stylesheet" href="../assets/nav.css" />
   <script src="../assets/site.js"></script>
+  <script src="../data/skills.js"></script>
   <style>
     .timeline { max-width: 760px; margin: 0 auto; position: relative; padding-left: 32px; }
     .timeline::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
@@ -176,42 +177,55 @@
     .pcard-back-btn { margin-top: 6px; }
     @media (prefers-reduced-motion: reduce) { .pcard-inner { transition: none; } }
   </style>
-  <style>/* GED-HIDE-LEGACY-NAV */ body > nav.glass { display:none !important; }</style>
+<link rel="stylesheet" href="../assets/about.css" />
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../assets/sketchbook.css" />
+  <link rel="stylesheet" href="../assets/sketchbook-pages.css" />
+  <!-- Phone-only "player card" experiment: remove this line and the player-card.js script to switch it off -->
+  <link rel="stylesheet" href="../assets/player-card.css" />
 </head>
-<body>
-<svg id="lg-filter-svg" xmlns="http://www.w3.org/2000/svg"><defs id="lg-defs"></defs></svg>
-
-
-
-<nav class="glass liquid-glass">
-  <a href="../index.html" class="nav-logo" aria-label="Home"><span class="ged-logo-bubble"><img src="../assets/logo/GreatEagleDesigns_logo_Nov26.png" alt="" class="ged-logo" /></span>Gaurav <span>Dalbhanjan</span></a>
-  <ul class="nav-links">
-    <li><a href="../index.html#work">Work</a></li>
-    <li><a href="blog.html">Blog</a></li>
-    <li><a href="about.html" class="active">About</a></li>
-        <li><a href="store.html">Store</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-  <div class="nav-actions">
-    <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
-      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-    </button>
-    <a href="contact.html" class="btn btn-primary btn-sm">Hire Me</a>
-  </div>
-</nav>
-
-<section class="page-hero">
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="eyebrow-pill reveal">About</div>
-  <h1 class="reveal reveal-delay-1">Hi, I'm <em>Gaurav Dalbhanjan</em></h1>
-  <p class="reveal reveal-delay-2">Multidisciplinary product designer bridging engineering logic and human-centered craft.</p>
+<body class="sb-page">
+<script src="../assets/nav.js"></script>
+<main id="main-content" class="sbp" aria-label="About">
+<section class="sbp-sheet sbp-sheet--first" aria-labelledby="a-h1">
+  <p class="sbp-label">Sheet <b>A-01</b> &mdash; About</p>
+  <h1 id="a-h1">Hi, I'm <em>Gaurav Dalbhanjan</em></h1>
+  <p class="sbp-lede">Multidisciplinary product designer bridging engineering logic and human-centered craft.</p>
+  <dl class="sbp-tb" aria-label="Page details"><div><dt>Name</dt><dd>Gaurav Dalbhanjan</dd></div><div><dt>Discipline</dt><dd>Vision | UX/UI | AI | Ship</dd></div><div><dt>Sheet</dt><dd>A-01</dd></div><div><dt>Based in</dt><dd>Seattle, WA, USA</dd></div><div><dt>Status</dt><dd><span class="sbp-stamp sbp-stamp--live">Open to work</span></dd></div><div><dt>Rev</dt><dd>Dec 2026</dd></div><div class="sbp-tb-logo"><img src="../assets/logo/GreatEagleDesigns_logo_Nov26.png" alt="Great Eagle Designs eagle mark" width="84" height="84"></div></dl>
 </section>
 
-<!-- PROFILE FLIP CARD — badge first, at the top of the About content -->
-<section style="padding-top: 0; padding-bottom: 24px;">
-  <div class="pcard-stage">
+<section class="sbp-sheet" aria-labelledby="a-story-h">
+  <p class="sbp-label">Sheet <b>A-02</b> &mdash; Notebook</p>
+  <h2 id="a-story-h" class="sbp-sr">My story</h2>
+  <div class="sbp-split">
+    <div class="sbp-measure">
+      <p>I hold a <span class="sbp-hl">Master's in Industrial Design</span> from Savannah College of Art and Design, USA and a <span class="sbp-hl">Bachelor's in Mechanical Engineering</span> from Savitribai Phule Pune University, India.</p>
+      <p>As a child, I was always sketching and redesigning the world around me, unaware that <span class="sbp-hl">everything had once been designed by someone</span>. That curiosity soon turned into a passion — an urge to understand how things are designed, inside and out. That's how I fell in love with both science and engineering.</p>
+      <p>Shifting from engineering to design wasn't easy, but it gave me an upper hand. Engineering is rooted in logic — mathematics, physics, calculations. Design is about philosophy, poetry, emotions and human experiences. The transition was tough for someone used to machining, welding and calculating stress-strain, but <span class="sbp-hl">engineering gave me something invaluable: a "never give up" mindset and a belief that the impossible can be achieved</span>.</p>
+      <p>I stand for Good, Ethical, Creative, Sustainable and Innovative Design — design that speaks about life, love, joy, action, culture, desire, dreams and needs, <span class="sbp-hl">that positively impacts human life</span>. I design for a smarter, safer, minimal, efficient and better future — not just for us, but for generations to come.</p>
+      <p><strong>Let's create that future together! — GD</strong></p>
+    </div>
+    <aside class="sbp-margin" aria-label="Margin notes">
+      <table class="sbp-spec">
+        <caption>Education</caption>
+        <thead><tr><th scope="col">Degree</th><th scope="col">School</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Master's in Industrial Design</th><td>Savannah College of Art and Design, USA</td></tr>
+          <tr><th scope="row">Bachelor's in Mechanical Engineering</th><td>Savitribai Phule Pune University, India</td></tr>
+        </tbody>
+      </table>
+      <div class="sbp-mnote"><p class="sbp-label">Note 01</p>a "never give up" mindset</div>
+      <div class="sbp-mnote"><p class="sbp-label">Note 02</p>Good, Ethical, Creative, Sustainable and Innovative Design</div>
+    </aside>
+  </div>
+</section>
+
+<section class="sbp-sheet ab-card-section" aria-labelledby="a-prof-h">
+  <p class="sbp-label">Sheet <b>A-03</b> &mdash; Profile info</p>
+  <h2 id="a-prof-h" class="sbp-sr">Profile card</h2>
+  <div class="sbp-split sbp-split--even">
+    <div class="pcard-stage">
     <div class="pcard reveal" id="profileCard" aria-label="Profile card">
       <div class="pcard-inner" id="pcardInner">
 
@@ -219,10 +233,9 @@
         <div class="pcard-face pcard-front">
           <div class="pcard-photo">
             <div class="pcard-slide" id="pcardSlide">
-              <img src="../assets/logo/Badge image 1.png" alt="Gaurav Dalbhanjan" />
+              <img src="../assets/logo/badge-1.webp" alt="Gaurav Dalbhanjan" />
               <img src="../assets/logo/Badge image 2.png" alt="GD badge" />
             </div>
-            <span class="pcard-lens" aria-hidden="true"></span>
           </div>
           <div class="pcard-status"><span>Open to work</span><span class="led-dot" aria-hidden="true"></span></div>
           <div class="pcard-infopill">PROFILE INFO</div>
@@ -256,53 +269,55 @@
       </div>
     </div>
   </div>
-</section>
-
-<section style="padding-top: 0;">
-  <div class="prose reveal">
-    <p>I hold a <span class="accent">Master's in Industrial Design</span> from Savannah College of Art and Design, USA and a <span class="accent">Bachelor's in Mechanical Engineering</span> from Savitribai Phule Pune University, India.</p>
-    <p>As a child, I was always sketching and redesigning the world around me, unaware that <span class="accent">everything had once been designed by someone</span>. That curiosity soon turned into a passion — an urge to understand how things are designed, inside and out. That's how I fell in love with both science and engineering.</p>
-    <p>Shifting from engineering to design wasn't easy, but it gave me an upper hand. Engineering is rooted in logic — mathematics, physics, calculations. Design is about philosophy, poetry, emotions and human experiences. The transition was tough for someone used to machining, welding and calculating stress-strain, but <span class="accent">engineering gave me something invaluable: a "never give up" mindset and a belief that the impossible can be achieved</span>.</p>
-    <p>I stand for Good, Ethical, Creative, Sustainable and Innovative Design — design that speaks about life, love, joy, action, culture, desire, dreams and needs, <span class="accent">that positively impacts human life</span>. I design for a smarter, safer, minimal, efficient and better future — not just for us, but for generations to come.</p>
-    <p><strong>Let's create that future together! — GD</strong></p>
+    <div>
+<div class="ab-section" id="assessment" aria-labelledby="assessTitle">
+  <div class="ab-wrap">
+    <div class="ab-head reveal">
+      <div class="ab-eyebrow">Candidate assessment</div>
+      <h2 class="ab-title" id="assessTitle">Experience, skill, strength</h2>
+      <p class="ab-lede">Years are counted live from the day I started using each skill in earnest.</p>
+    </div>
+    <div class="ab-table reveal" role="table" aria-label="Candidate assessment">
+      <div class="ab-headrow" role="row"><span role="columnheader">Experience</span><span role="columnheader">Skill</span><span role="columnheader">Strength</span></div>
+      <div id="assessRows" role="rowgroup"></div>
+    </div>
+  </div>
+</div>
+      <p class="sbp-foot">Years are counted live from the day I started using each skill in earnest.</p>
+    </div>
   </div>
 </section>
 
-<section style="padding-top: 0;">
-  <div class="section-header reveal" style="max-width:760px;margin:0 auto 40px;">
-    <div class="section-eyebrow">Experience</div>
-    <h2 class="section-title">Where I've worked</h2>
-  </div>
-  <div class="timeline">
-    <div class="tl-item reveal"><div class="tl-year">2026 — Now</div><div class="tl-role">UX Designer</div><div class="tl-org">PCL Parkinson Consulting · Seattle, WA (Remote)</div><div class="tl-desc">Shipping end-to-end products with applied AI solutions, brand assets and design system.</div></div>
-    <div class="tl-item reveal"><div class="tl-year">2025 — 2026</div><div class="tl-role">Creative Designer</div><div class="tl-org">Amazon · Seattle, WA</div><div class="tl-desc">Designing and digitizing UI/UX for Global Corporate FP&amp;A tools to help executives plan smarter, act faster, and drive progress.</div></div>
-    <div class="tl-item reveal"><div class="tl-year">2024 — 2025</div><div class="tl-role">Industrial Design Intern</div><div class="tl-org">AtmoSpark Technologies Inc · Houston, TX</div><div class="tl-desc">Shipped novel patented technology to harvest water from the atmosphere for defense and industrial applications. Clients: Munters, US Army, Daikin.</div></div>
-    <div class="tl-item reveal"><div class="tl-year">2023 — 2024</div><div class="tl-role">Industrial Design UX Intern</div><div class="tl-org">BMW Group · Greenville, SC</div><div class="tl-desc">Delivered a workspace redesign addressing employee well-being to boost productivity, collaboration and innovative thinking through multisensory spatial design.</div></div>
-    <div class="tl-item reveal"><div class="tl-year">2022</div><div class="tl-role">Student Administrative Assistant</div><div class="tl-org">SCAD · Savannah, GA</div><div class="tl-desc">Assisted the Deans' office in administration, developing thorough knowledge of the college, academic programs and student support services.</div></div>
-    <div class="tl-item reveal"><div class="tl-year">2021</div><div class="tl-role">Process Design Engineer</div><div class="tl-org">Equipment Manufacturer · Pune, India</div><div class="tl-desc">Improved manufacturing processes of complex equipment through Six Sigma principles, improving productivity by 42% and mentoring junior engineers.</div></div>
-    <div class="tl-item reveal"><div class="tl-year">2018 — 2020</div><div class="tl-role">Graduate Assistant</div><div class="tl-org">UNC Charlotte · Charlotte, NC</div><div class="tl-desc">Handled teaching duties, authored examinations, and mentored undergraduate students through dedicated office hours and constructive feedback.</div></div>
-  </div>
-  <div style="text-align:center;margin-top:48px;" class="reveal">
-    <a href="contact.html" class="btn btn-primary">Let's Work Together
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
+<section class="sbp-sheet" id="beyond" aria-labelledby="beyondTitle">
+  <p class="sbp-label">Sheet <b>A-04</b> &mdash; More about me</p>
+  <div class="sbp-split sbp-split--even">
+    <figure class="ab-photo reveal" id="abPhoto" tabindex="0" aria-label="Photos from outside work. Use the arrow keys to browse.">
+        <img src="../assets/outside%20of%20work/20230106_161304.webp" alt="Photo from outside work" width="800" height="600" loading="lazy" decoding="async">
+        <div class="ab-photo-ctl">
+          <button type="button" class="ab-photo-btn" id="abPrev" aria-label="Previous photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span class="ab-count" id="abCount" aria-live="polite">1 / 1</span>
+          <button type="button" class="ab-photo-btn" id="abNext" aria-label="Next photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+      </figure>
+    <div class="sbp-measure">
+      <h2 id="beyondTitle">Beyond the Resume - WYSIWYG!</h2>
+      <blockquote class="sbp-note"><p>I read, write, compose music, play instruments, cook, and split my time between learning, exploring science exhibitions, and questioning how things work.</p></blockquote>
+      <p>Whether tracking the arc of a sunrise, the cadence of a song, or the balance of a recipe, it all comes back to the same instinct: noticing pattern, timing, and constraint, then making sense out of them. That is the exact instinct I bring to design.</p>
+    </div>
   </div>
 </section>
 
-<footer>
-  <a class="footer-logo" href="../index.html" aria-label="Home">Gaurav <span>Dalbhanjan</span></a>
-  <ul class="footer-links">
-    <li><a href="../index.html#work">Work</a></li>
-    <li><a href="blog.html">Blog</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-  <div class="footer-copy">© 2026 greateagledesigns.com</div>
-</footer>
+<section class="sbp-sheet" aria-labelledby="a-exp-h">
+  <p class="sbp-label">Sheet <b>A-05</b> &mdash; Experience</p>
+  <h2 id="a-exp-h">Where I've worked</h2>
+  <ol class="sbp-tl"><li><div class="sbp-tl-when"><b>E-01</b>2026 — Now</div><div><h3>UX Designer</h3><p class="sbp-tl-org">PCL Parkinson Consulting · Seattle, WA (Remote)</p><p class="sbp-tl-desc">Shipping end-to-end products with applied AI solutions, brand assets and design system.</p></div></li><li><div class="sbp-tl-when"><b>E-02</b>2025 — 2026</div><div><h3>Creative Designer</h3><p class="sbp-tl-org">Amazon · Seattle, WA</p><p class="sbp-tl-desc">Designing and digitizing UI/UX for Global Corporate FP&amp;A tools to help executives plan smarter, act faster, and drive progress.</p></div></li><li><div class="sbp-tl-when"><b>E-03</b>2024 — 2025</div><div><h3>Industrial Design Intern</h3><p class="sbp-tl-org">AtmoSpark Technologies Inc · Houston, TX</p><p class="sbp-tl-desc">Shipped novel patented technology to harvest water from the atmosphere for defense and industrial applications. Clients: Munters, US Army, Daikin.</p></div></li><li><div class="sbp-tl-when"><b>E-04</b>2023 — 2024</div><div><h3>Industrial Design UX Intern</h3><p class="sbp-tl-org">BMW Group · Greenville, SC</p><p class="sbp-tl-desc">Delivered a workspace redesign addressing employee well-being to boost productivity, collaboration and innovative thinking through multisensory spatial design.</p></div></li><li><div class="sbp-tl-when"><b>E-05</b>2022</div><div><h3>Student Administrative Assistant</h3><p class="sbp-tl-org">SCAD · Savannah, GA</p><p class="sbp-tl-desc">Assisted the Deans' office in administration, developing thorough knowledge of the college, academic programs and student support services.</p></div></li><li><div class="sbp-tl-when"><b>E-06</b>2021</div><div><h3>Process Design Engineer</h3><p class="sbp-tl-org">Equipment Manufacturer · Pune, India</p><p class="sbp-tl-desc">Improved manufacturing processes of complex equipment through Six Sigma principles, improving productivity by 42% and mentoring junior engineers.</p></div></li><li><div class="sbp-tl-when"><b>E-07</b>2018 — 2020</div><div><h3>Graduate Assistant</h3><p class="sbp-tl-org">UNC Charlotte · Charlotte, NC</p><p class="sbp-tl-desc">Handled teaching duties, authored examinations, and mentored undergraduate students through dedicated office hours and constructive feedback.</p></div></li></ol>
+  <div class="sbp-end"><p>End of sheet A-05</p><a href="contact.html" class="sbp-btn">Let's Work Together <span aria-hidden="true">&rarr;</span></a></div>
+</section>
+</main>
 <script src="../assets/edit-mode.js"></script>
-<script>window.GED_BASE='../';</script>
-<script src="../assets/search-data.js"></script>
-<script src="../assets/search-menu.js"></script>
+<script defer src="../assets/about.js"></script>
+<script defer src="../assets/player-card.js"></script>
+
 <!-- Vercel Web Analytics -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -371,17 +386,7 @@
       });
     }
 
-    var SKILLS = [
-      { name: 'Problem-Solving',     since: '2004-12-01' },
-      { name: 'User Research',       since: '2017-10-22' },
-      { name: 'AI Practitioner',     since: '2023-02-21' },
-      { name: 'Product Vision',      since: '2018-10-22' },
-      { name: 'Tech Adaptability',   since: '2011-09-11' },
-      { name: 'Business Strategy',   since: '2019-05-23' },
-      { name: 'Cross-collaboration', since: '2018-10-22' },
-      { name: 'DFM & Prototyping',   since: '2010-05-22' },
-      { name: 'Brand Design',        since: '2011-09-11' }
-    ].sort(function (a, b) { return new Date(a.since) - new Date(b.since); });
+    var SKILLS = (window.GED_SKILLS || []).slice();
     function durationFrom(iso) {
       var s = new Date(iso + 'T00:00:00');
       var n = new Date();

@@ -4,70 +4,45 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SousChef Lite — Gaurav Dalbhanjan</title>
-  <meta name="description" content="SousChef Lite: a private, pantry-first cooking companion. No sign-up, nothing stored on a server, and it never guesses about food safety. A 2023 countertop-device concept rebuilt in 2026 as a live web app." />
+  <meta name="description" content="3,090 free recipes, food-safety guardrails, and everything stays on your device. Live app." />
   <link rel="icon" type="image/png" href="../assets/logo/GreatEagleDesigns_logo_Nov26.png" />
   <link rel="apple-touch-icon" href="../assets/logo/GreatEagleDesigns_logo_Nov26.png" />
-  <meta property="og:type" content="website" />
+  <!-- Share preview (LinkedIn, Slack, iMessage, email) -->
+  <link rel="canonical" href="https://greateagledesigns.com/home/sous-chef-device.html" />
+  <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Great Eagle Designs" />
-  <meta property="og:image" content="https://greateagledesigns.com/assets/logo/GreatEagleDesigns_logo_Nov26.png" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:image" content="https://greateagledesigns.com/assets/logo/GreatEagleDesigns_logo_Nov26.png" />
+  <meta property="og:title" content="SousChef Lite: a cooking app with no sign-up" />
+  <meta property="og:description" content="3,090 free recipes, food-safety guardrails, and everything stays on your device. Live app." />
+  <meta property="og:url" content="https://greateagledesigns.com/home/sous-chef-device.html" />
+  <meta property="og:image" content="https://greateagledesigns.com/assets/og/sous-chef-device.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SousChef Lite: a cooking app with no sign-up, case study by Gaurav Dalbhanjan" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SousChef Lite: a cooking app with no sign-up" />
+  <meta name="twitter:description" content="3,090 free recipes, food-safety guardrails, and everything stays on your device. Live app." />
+  <meta name="twitter:image" content="https://greateagledesigns.com/assets/og/sous-chef-device.jpg" />
+
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../assets/site.css" />
-  <link rel="stylesheet" href="../assets/search-menu.css" />
-  <link rel="stylesheet" href="../assets/case-study.css" />
-  <link rel="stylesheet" href="../assets/sous-chef-v2.css" />
+  <link rel="stylesheet" href="../assets/nav.css" />
+  <link rel="stylesheet" href="../assets/sketchbook.css" />
   <link rel="stylesheet" href="../assets/page-transition.css" />
   <script>try{if(sessionStorage.getItem('ged:ptx')==='1'){sessionStorage.removeItem('ged:ptx');var h=document.documentElement;h.classList.add('ptx-arriving');setTimeout(function(){h.classList.remove('ptx-arriving','ptx-ready','ptx-resolve');},4500);}}catch(e){}</script>
-  <script src="../assets/accents.js"></script>
-  <script src="../assets/site.js"></script>
+  <script defer src="../assets/site.js"></script>
+  <script defer src="../data/sous-chef.js"></script>
+  <script defer src="../assets/sketchbook.js"></script>
   <script defer src="../assets/page-transition.js"></script>
-  <style>/* GED-HIDE-LEGACY-NAV */ body > nav.glass { display:none !important; }</style>
 </head>
-<body class="cs-page sc-v2">
-<div class="scroll-progress" id="scrollProgress"></div>
-<svg id="lg-filter-svg" xmlns="http://www.w3.org/2000/svg"><defs id="lg-defs"></defs></svg>
+<body class="sb-page">
+<script src="../assets/nav.js"></script>
+<main id="sb-root" class="sb" aria-label="Case study: SousChef Lite">
+<div class="sb-bar" aria-hidden="true"><span>Sheet <b>01</b> / 08 — Where it started</span><span class="sb-bar-fill"></span></div><div class="sb-layout"><div class="sb-rail-ph" aria-hidden="true"></div><div class="sb-main"><section class="sb-sheet sb-sheet--title"><a class="sb-crumb" href="../index.html#work">← All work</a><p class="sb-label">Sheet 01 — Where it started (2023)</p><h1 id="sb-h1">I built the AI, then turned it off.</h1><p class="sb-lede sb-subline">SousChef Lite: a private, pantry-first cooking companion. No sign-up, nothing stored on a server, and every safety number comes from a source, not a guess.</p></section></div></div>
+</main>
 
-<nav class="glass liquid-glass">
-  <a href="../index.html" class="nav-logo" aria-label="Home"><span class="ged-logo-bubble"><img src="../assets/logo/GreatEagleDesigns_logo_Nov26.png" alt="" class="ged-logo" /></span>Gaurav <span>Dalbhanjan</span></a>
-  <ul class="nav-links">
-    <li><a href="../index.html#work" class="active">Work</a></li>
-    <li><a href="blog.html">Blog</a></li>
-    <li><a href="about.html">About</a></li>
-        <li><a href="store.html">Store</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-  <div class="nav-actions">
-    <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
-      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-    </button>
-    <a href="contact.html" class="btn btn-primary btn-sm">Hire Me</a>
-  </div>
-</nav>
+<script defer src="../assets/edit-mode.js"></script>
 
-<a href="../index.html#work" class="cs-back glass liquid-glass" aria-label="Back to Work">
-  <span class="cs-back-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>
-  <span class="cs-back-label">Back</span>
-</a>
-<main id="cs-root"></main>
-
-<footer>
-  <a class="footer-logo" href="../index.html" aria-label="Home">Gaurav <span>Dalbhanjan</span></a>
-  <ul class="footer-links">
-    <li><a href="../index.html#work">Work</a></li>
-    <li><a href="blog.html">Blog</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-  <div class="footer-copy">© 2026 greateagledesigns.com</div>
-</footer>
-
-<script src="../data/sous-chef.js"></script>
-<script src="../assets/case-study.js"></script>
-<script src="../assets/edit-mode.js"></script>
-<script>window.GED_BASE='../';</script>
-<script src="../assets/search-data.js"></script>
-<script src="../assets/search-menu.js"></script>
 <!-- Vercel Web Analytics -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>

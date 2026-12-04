@@ -1,0 +1,83 @@
+/* ══════════════════════════════════════════════════════════════
+   GREAT EAGLE DESIGNS - About page blocks (editorial direction)
+   Profile card + stats · candidate assessment · Beyond the Resume
+   Tokens are scoped so the rest of the page keeps its own palette.
+   ══════════════════════════════════════════════════════════════ */
+.ab-card-section, .ab-section {
+  --bg: #F6F4EF; --bg-secondary: #EFEDE8; --bg-card: #FFFFFF;
+  --text-primary: #14130F; --text-secondary: #4A4845; --text-tertiary: #6B6862;
+  --border: rgba(20,19,15,0.12); --accent: #C23A0B; --accent-dim: rgba(194,58,11,0.10);
+  --shadow-hover: 0 8px 24px rgba(20,19,15,0.12);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+[data-theme="dark"] .ab-card-section, [data-theme="dark"] .ab-section {
+  --bg: #0E0E0C; --bg-secondary: #161614; --bg-card: #1C1C1A;
+  --text-primary: #F2F0EA; --text-secondary: #A8A5A0; --text-tertiary: #8C8984;
+  --border: rgba(242,240,234,0.12); --accent: #FF7A4A; --accent-dim: rgba(255,107,53,0.14);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+/* ─── Section chrome ────────────────────────────────────────── */
+.ab-section { padding: 72px 24px; }
+.ab-wrap { max-width: 1040px; margin: 0 auto; }
+.ab-head { position: relative; margin-bottom: 36px; padding: 8px 0 20px; }
+.ab-head::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(127,127,127,0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127,127,127,0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.ab-head > * { position: relative; }
+.ab-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.ab-title { font-size: clamp(1.9rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; color: var(--text-primary); }
+.ab-lede { margin-top: 10px; max-width: 560px; font-size: 1.05rem; line-height: 1.6; color: var(--text-secondary); }
+
+/* ─── Profile card: calmer, no floating glow ─────────────────── */
+.ab-card-section { padding-top: 24px !important; }
+.ab-card-section .pcard::after { display: none; }
+.ab-card-section .pcard-inner { animation: none; }
+.ab-card-section .pcard-face {
+  border-radius: 16px; border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(20,19,15,0.10);
+}
+.ab-card-section .pcard:hover .pcard-face { box-shadow: var(--shadow-hover); }
+.ab-card-section .pcard-status .led-dot { background: #22C55E; box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+.ab-card-section .pcard-stat-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ─── Candidate assessment ──────────────────────────────────── */
+.ab-table { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); overflow: hidden; }
+.ab-headrow, .ab-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: center; padding: 14px 24px; }
+.ab-headrow { background: var(--bg-secondary); border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); }
+.ab-row + .ab-row { border-top: 1px solid var(--border); }
+.ab-dur { font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ab-skill { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.ab-bar { display: block; height: 8px; border-radius: 99px; background: var(--bg-secondary); overflow: hidden; }
+.ab-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width 0.7s cubic-bezier(0.22,1,0.36,1); }
+@media (max-width: 600px) {
+  .ab-headrow { display: none; }
+  .ab-row { grid-template-columns: 1fr auto; gap: 8px 16px; padding: 14px 16px; }
+  .ab-skill { grid-column: 1; grid-row: 1; }
+  .ab-dur { grid-column: 2; grid-row: 1; }
+  .ab-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ─── Beyond the Resume ─────────────────────────────────────── */
+.ab-beyond { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.ab-photo { position: relative; margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-secondary); aspect-ratio: 4 / 3; }
+.ab-photo:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ab-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.25s ease; }
+.ab-photo img.is-swapping { opacity: 0.35; }
+.ab-photo-ctl { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.ab-photo-ctl > * { pointer-events: auto; }
+.ab-photo-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.ab-photo-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ab-photo-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ab-count { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.ab-beyond-text h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; color: var(--text-primary); margin-bottom: 18px; }
+.ab-beyond-text p { font-size: 17px; line-height: 1.7; color: var(--text-secondary); margin: 0 0 16px; }
+@media (max-width: 800px) { .ab-beyond { grid-template-columns: 1fr; gap: 28px; } }
+@media (max-width: 600px) { .ab-section { padding: 48px 20px; } }
+@media (prefers-reduced-motion: reduce) { .ab-bar i, .ab-photo img { transition: none; } }

@@ -1,0 +1,13 @@
+version: 1
+# Static site: no build step. The only job here is to keep the research working files off the deployed site.
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - rm -rf assets/fast-food-research/source
+  artifacts:
+    baseDirectory: /
+    files:
+      - '**/*'
+  cache:
+    paths: []

@@ -123,5 +123,5 @@ window.CASE_STUDY = {
     ]
   },
 
-  next: { label: "Executive Product Metrics Dashboard", href: "executive-metrics.html" }
+  next: { label: "Executive Metrics Dashboard", href: "executive-metrics.html" }
 };

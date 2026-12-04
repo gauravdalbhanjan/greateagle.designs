@@ -46,9 +46,19 @@
       tags: ['sous chef', 'souschef lite', 'cooking', 'pantry', 'recipes', 'web app', 'privacy', 'guardrails', 'food safety', 'countertop', 'device', 'industrial design', 'product', 'consumer', 'health', 'ux']
     },
     {
+      id: 'souschef-brand', category: 'work', href: 'home/souschef-brand.html',
+      img: 'assets/thumbnails/env/souschef-product-line.webp',
+      title: 'Keep the speed. Fix the rest.',
+      desc: 'One study of the ideal fast food experience, turned into kiosks, a device, an app and a brand.',
+      cats: ['Product line', 'Service design', 'Brand identity'],
+      metric: '2 kiosks, 1 device, 1 app, 1 brand',
+      chips: ['Concept → prototype → live', '2 kiosks · 1 device · 1 app · 1 brand', 'Product line'],
+      tags: ['souschef', 'sous chef', 'product line', 'fast food', 'research', 'contextual research', 'magazine', 'framework', 'cultural probe', 'interviews', 'observation', 'scad', 'case study', 'ux research', 'automated kiosk', 'kiosk', 'pitch concept', 'amazon go', 'rivian', 'tesla', 'palm scan', 'chef device', 'countertop device', 'souschef lite', 'business model', 'brand', 'branding', 'logo', 'mark', 'icon', 'identity', 'chef kiss', 'palette', 'values', 'service design']
+    },
+    {
       id: 'metrics', category: 'work', href: 'home/executive-metrics.html',
       img: 'assets/thumbnails/opening-thumbnail-dashboard.gif',
-      title: 'Service Track Tool',
+      title: 'Executive Metrics Dashboard',
       desc: 'Monitor, Manage, Maintain and Support every product user.',
       cats: ['UI', 'Dashboard', 'Enterprise'],
       metric: '1 month reporting → 2s live view',
