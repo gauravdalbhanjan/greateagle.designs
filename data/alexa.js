@@ -387,9 +387,9 @@
           {
             type: "figures",
             items: [
-              { id: "6.3", title: "Alexa experience projected in the home", maxw: 520,
+              { id: "6.3", title: "Alexa Echo Show Experience.", maxw: 520,
                 img: { src: IMG + "home.webp", alt: "Alexa experience projected in the home", w: 1408, h: 768 } },
-              { id: "6.4", title: "The lamp experience projected onto a wall for a student", maxw: 520,
+              { id: "6.4", title: "Alexa Spatial Computing Projector Lamp Experience", maxw: 520,
                 img: { src: IMG + "student.webp", alt: "Alexa lamp experience projected onto a wall for a student", w: 1600, h: 1173 } }
             ]
           },

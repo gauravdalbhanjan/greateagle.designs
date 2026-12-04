@@ -1,0 +1,85 @@
+/* stepFigures + costumes (see fig-steps.js). Page-only. */
+
+/* ── Steps: inside the figure frame, under the GIF, same width ───────── */
+.fst { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--sb-ink); background: var(--sb-paper-2); }
+.fst-step { position: relative; display: grid; grid-template-rows: auto auto 1fr; gap: 8px; padding: 14px 16px 16px; border-right: 1px solid var(--sb-rule); }
+.fst-step:last-child { border-right: 0; }
+.fst-n { font-family: var(--sb-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--sb-red-text); }
+.fst-n::before { content: 'Step '; }
+.fst-icons { display: flex; gap: 6px; color: var(--sb-red); }
+.fst-ico { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fst-t { font-size: 15.5px; line-height: 1.45; color: var(--sb-ink); }          /* = .sb-finding p */
+/* arrow between steps on wide screens */
+.fst-step:not(:last-child)::after {
+  content: ''; position: absolute; right: -6px; top: 22px; width: 10px; height: 10px; z-index: 1;
+  background: var(--sb-paper-2); border-top: 1px solid var(--sb-ink); border-right: 1px solid var(--sb-ink); transform: rotate(45deg);
+}
+@media (max-width: 600px) {
+  .fst { grid-template-columns: minmax(0, 1fr); }
+  .fst-step { grid-template-columns: 56px 30px minmax(0, 1fr); grid-template-rows: none; align-items: center; padding: 12px 20px; border-right: 0; border-bottom: 1px solid var(--sb-rule); }
+  .fst-step:last-child { border-bottom: 0; }
+  .fst-icons { flex-direction: column; gap: 2px; }
+  .fst-step:not(:last-child)::after { right: auto; left: 30px; top: auto; bottom: -6px; transform: rotate(135deg); }
+}
+
+/* ── More disclosure inside cards (kit .sb-more) ──────────────────────── */
+.fsm { margin-top: 12px; }
+.fsm .fsm-b p { margin: 0 0 12px; font-size: 15.5px; color: var(--sb-ink-2); }
+.fsm { max-width: 760px; }
+
+/* ── cardsMore: larger titles (= kit .sb-decision h3) ──────────────────── */
+.sb .fsk-t { margin: 6px 0 0; font-weight: 500; font-size: 1.35rem; line-height: 1.25; }
+/* tag, title and More stay together at the top-left, as in the results cards */
+.fsk .sb-method { display: flex; flex-direction: column; justify-content: flex-start; }
+.fsk .fsm { margin-top: 0; padding-top: 12px; border-top: 0; }
+.fsk .fsm > summary { border-top: 1px solid var(--sb-rule); }
+
+/* ── lookedWas: four versions left | one need right ─────────────────────── */
+.fsw { display: grid; grid-template-columns: minmax(0, 2fr) 48px minmax(0, 1fr); align-items: stretch; margin-top: 40px; max-width: 1180px; }
+.fsw-l, .fsw-r { display: flex; flex-direction: column; min-width: 0; }
+.fsw-l .fsc { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; flex: 1; align-items: stretch; }
+.fsw-l .fsc-win { display: flex; flex-direction: column; }
+.fsw-l .fsc-body { flex: 1; }
+.fsw-arrow { align-self: center; justify-self: center; padding-top: 32px; color: var(--sb-red); }
+.fsw-card { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px; border: 1px solid var(--sb-ink); border-left: 4px solid var(--sb-red); background: var(--sb-paper-2); }
+.fsw-k { font-family: var(--sb-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--sb-ink-2); }
+.fsw-word { font-size: clamp(1.6rem, 2.4vw, 2.25rem); font-weight: 500; line-height: 1.1; color: var(--sb-red-text); }
+.fsw + .fsm { max-width: 760px; margin-top: 20px; }
+@media (max-width: 860px) {
+  .fsw { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fsw-arrow { padding: 0; transform: rotate(90deg); }
+}
+@media (max-width: 480px) { .fsw-l .fsc { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Costumes: four products, four versions of the same box ─────────── */
+.fsc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 8px; max-width: 1180px; align-items: start; }
+.fsc-win { margin: 0; border: 1px solid var(--sb-ink); background: var(--sb-paper-2); }
+.fsc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; border-bottom: 1px solid var(--sb-rule); }
+.fsc-dots { display: inline-flex; gap: 4px; }
+.fsc-dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--sb-ink-2); }
+.fsc-app { font-family: var(--sb-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--sb-ink-2); }
+.fsc-name { flex-basis: 100%; font-family: var(--sb-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--sb-red-text); }
+.fsc-body { padding: 14px; min-height: 150px; font-size: 13px; color: var(--sb-ink-2); }
+.fsc-lbl { display: block; margin-bottom: 6px; font-weight: 600; color: var(--sb-ink); }
+.fsc-box { min-height: 52px; padding: 10px; border: 1px solid var(--sb-rule); background: var(--sb-paper); }
+.fsc-btn { display: inline-block; margin-top: 10px; padding: 4px 14px; background: var(--sb-ink); color: var(--sb-paper); font-weight: 600; }
+.fsc-sheet { border: 1px solid var(--sb-rule); font-size: 12px; }
+.fsc-tr { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1.4fr); }
+.fsc-tr span { padding: 6px; border-bottom: 1px solid var(--sb-rule); border-right: 1px solid var(--sb-rule); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fsc-tr span:last-child { border-right: 0; }
+.fsc-tr:last-child span { border-bottom: 0; }
+.fsc-th span { font-weight: 600; color: var(--sb-ink); }
+.fsc-hl { background: rgba(255, 42, 0, .07); color: var(--sb-ink); }
+.fsc-msg { display: flex; gap: 8px; margin-bottom: 10px; }
+.fsc-av { flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--sb-ink); color: var(--sb-paper); font-size: 11px; font-weight: 600; }
+.fsc-bubble { padding: 6px 10px; border: 1px solid var(--sb-rule); background: var(--sb-paper); line-height: 1.4; }
+.fsc-bubble b { display: block; color: var(--sb-ink); font-size: 12px; }
+.fsc-anno { position: relative; display: grid; gap: 8px; }
+.fsc-line { position: relative; height: 10px; background: var(--sb-rule); opacity: .6; }
+.fsc-line--mark { opacity: 1; background: rgba(255, 42, 0, .18); }
+.fsc-pin { position: absolute; right: -6px; top: -7px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--sb-red); background: var(--sb-paper-2); color: var(--sb-red-text); font-family: var(--sb-mono); font-size: 11px; }
+.fsc-sticky { margin-top: 6px; padding: 10px; background: #FFF4C2; color: #3B3200; border: 1px solid #E9D66B; transform: rotate(-1deg); }
+.fsc-sticky .fsc-lbl { color: #3B3200; }
+.fsc-sticky p { margin: 0; font-size: inherit; line-height: 1.4; }
+@media (max-width: 1000px) { .fsc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .fsc { grid-template-columns: minmax(0, 1fr); } }
