@@ -129,7 +129,7 @@ window.CASE_STUDY = {
           caption: "The old interior, and the redesign. Drag, or use the arrow keys, to compare.",
           beforeLabel: "Old interior", afterLabel: "Redesign",
           before: { poster: "../assets/BMW/web/before.webp", loop: "../assets/BMW/web/before.webp", alt: "The old office interior: rows of grey cubicle desks under exposed ducts and fluorescent lights", w: 1200, h: 750 },
-          after:  { poster: "../assets/BMW/web/after.webp",  loop: "../assets/BMW/web/after.webp",  alt: "The redesigned workspace: planters, warm wood panels, lounge chairs and open desks near the windows", w: 1200, h: 750 }
+          after:  { poster: "../assets/BMW/web/after-redesign.webp",  loop: "../assets/BMW/web/after-redesign.webp",  alt: "The redesigned workspace from above: people working at white desks on a cork floor, a team table on a terrazzo circle, hanging swing seats, display shelves and folding glass partitions", w: 1200, h: 750 }
         }
       ]
     },
