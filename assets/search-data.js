@@ -79,9 +79,9 @@
       id: 'spatialtuner', category: 'work', href: 'home/spatialtuner.html',
       img: 'assets/thumbnails/env/spatialtuner.webp',
       title: 'SpatialTuner',
-      desc: 'A radio dial for the room you can\u2019t see: navigation and reach aid concept with a live browser prototype.',
+      desc: 'A radio dial for the room you can\u2019t see: spatial audio and haptic navigation prototype for blind and low-vision users.',
       cats: ['Accessibility', 'Spatial audio'],
-      metric: 'Interactive prototype',
+      metric: 'Live browser prototype',
       chips: ['Accessibility', 'Web Audio', 'Concept'],
       tags: ['spatialtuner', 'accessibility', 'blind', 'low vision', 'navigation', 'haptics', 'web audio', 'speech', 'prototype', 'concept']
     },

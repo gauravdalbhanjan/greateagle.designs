@@ -49,7 +49,7 @@
     sweep:   { name: 'Sweep complete', pattern: [20, 40, 20],              live: 'Only when a 90\u00B0 sweep is done. Used for nothing else.' },
     closer:  { name: 'New / closer',   pattern: [30, 120, 30],            live: 'When a new object is found, and each time it looks closer (estimated from size).' },
     off:     { name: 'Off-centre',     pattern: [40, 300, 40, 300, 40],   live: 'Repeats while off-centre: stronger the further off. Silent when centred.' },
-    warning: { name: 'Warning',        pattern: [120, 60, 120, 60, 250],  live: 'When a front camera sees your face.' }
+    warning: { name: 'Warning',        pattern: [120, 60, 120, 60, 250],  live: 'When the camera sees a face.' }
   });
   var CUE_IDS = /** @type {CueId[]} */ (['sweep', 'closer', 'off', 'warning']);
 

@@ -1239,6 +1239,8 @@ body.sb-page .sbx-th span { font-size: 12px; }
 .sb-sm-exits b { font-family: var(--sb-mono); font-size: 12.5px; font-weight: 500; letter-spacing: 0.02em; }
 .sb-sm-arrow { color: var(--sb-red-text); font-family: var(--sb-mono); }
 .sb-sm figcaption { margin-top: 14px; font-size: 15px; }
+.sb-sm-tag { display: inline-block; margin: 2px 0 0; padding: 0 6px; border: 1px dashed var(--sb-ink-2); font-family: var(--sb-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sb-ink-2); line-height: 1.6; justify-self: start; }
+.sb-sm-tag--live { border: 1.5px solid var(--sb-ink); color: var(--sb-ink); font-weight: 600; }
 @media (max-width: 1000px) { .sb-sm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .sb-sm-grid { grid-template-columns: 1fr; } }
 

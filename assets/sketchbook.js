@@ -988,12 +988,16 @@
     b.states.forEach(function (s, i) { idx[s.id] = i + 1; });
     return '<figure class="sb-sm"><ol class="sb-sm-grid" aria-label="' + esc(b.title) + '">' + b.states.map(function (s, i) {
       var exits = (b.transitions || []).filter(function (t) { return t.from === s.id; });
+      /* optional scope tags: t.live / s.scope say whether something runs in the prototype or is design only */
+      function tag(live, text) { return '<span class="sb-sm-tag' + (live ? ' sb-sm-tag--live' : '') + '">' + esc(text || (live ? 'Runs in prototype' : 'Design only')) + '</span>'; }
       return '<li class="sb-sm-state' + (s.kind ? ' sb-sm-state--' + s.kind : '') + '" id="sm-' + esc(s.id) + '">' +
         '<span class="sb-sm-n" aria-hidden="true">S' + (i + 1) + '</span><h3><span class="sb-sr">State ' + (i + 1) + ': </span>' + esc(s.name) + '</h3>' +
+        (s.scope ? tag(s.scope === 'live', s.scopeText) : '') +
         (s.desc ? '<p>' + rich(s.desc) + '</p>' : '') +
         (exits.length ? '<ul class="sb-sm-exits" aria-label="Exits from ' + esc(s.name) + '">' + exits.map(function (t) {
           var target = b.states[idx[t.to] - 1];
-          return '<li><span class="sb-sm-arrow" aria-hidden="true">\u2192</span><span><b>S' + idx[t.to] + ' ' + esc(target ? target.name : t.to) + '</b> when ' + rich(t.when) + '</span></li>';
+          return '<li><span class="sb-sm-arrow" aria-hidden="true">\u2192</span><span><b>S' + idx[t.to] + ' ' + esc(target ? target.name : t.to) + '</b> when ' + rich(t.when) +
+            (t.live !== undefined ? ' ' + tag(!!t.live) : '') + '</span></li>';
         }).join('') + '</ul>' : '') + '</li>';
     }).join('') + '</ol>' +
       (b.caption ? '<figcaption>' + (b.id ? '<span class="sb-figno">Fig. ' + esc(b.id) + '</span> \u2014 ' : '') + esc(b.caption) + '</figcaption>' : '') + '</figure>';
