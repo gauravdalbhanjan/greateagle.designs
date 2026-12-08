@@ -112,7 +112,7 @@
   /* ══════════════════════════════════════════════════════════════
      MORE WORK GRID
      ══════════════════════════════════════════════════════════════ */
-  var MORE_IDS = ['opex', 'alexa', 'sous-chef', 'fast-food-research', 'souschef-brand', 'bmw', 'comment-panel', 'metrics', 'origami'];
+  var MORE_IDS = ['opex', 'alexa', 'spatialtuner', 'sous-chef', 'fast-food-research', 'souschef-brand', 'bmw', 'comment-panel', 'metrics', 'origami'];
 
   function buildMoreGrid() {
     var grid = document.getElementById('moreWorkGrid');

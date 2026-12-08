@@ -956,8 +956,73 @@
     '</div>';
   }
 
+  /* ═══ Kit v6 · Matrix, StateMachine, SignalChain, Demo mount ═══ */
+
+  /* Matrix: a comparison table. Rows = criteria, columns = options. A cell is a string or
+     { v, basis } where basis is a short mono tag ("Apple spec", "Estimate", "Design target").
+     Real <table>; under 700px each column becomes a card. */
+  function matrix(b) {
+    function cellHtml(c) {
+      if (c == null) return '';
+      if (typeof c === 'string') return rich(c);
+      return rich(c.v) + (c.basis ? ' <span class="sb-mx-basis">' + esc(c.basis) + '</span>' : '') + sups(c.src);
+    }
+    function sups(src) { return (src || []).map(function (n) { return '<sup class="sb-sup"><a href="#src-s' + curSheet + '-' + n + '" aria-label="Source ' + n + '">' + n + '</a></sup>'; }).join(''); }
+    var head = '<thead><tr><th scope="col" class="sb-mx-k">' + esc(b.corner || 'Criterion') + '</th>' + b.columns.map(function (c) {
+      return '<th scope="col">' + esc(c.name) + (c.sub ? '<span class="sb-mx-sub">' + esc(c.sub) + '</span>' : '') + '</th>';
+    }).join('') + '</tr></thead>';
+    var body = '<tbody>' + b.rows.map(function (r) {
+      return '<tr><th scope="row" class="sb-mx-k">' + esc(r.k) + '</th>' + r.cells.map(function (c, j) {
+        return '<td data-l="' + esc(b.columns[j].name) + '">' + cellHtml(c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    return '<div class="sb-mx"><div class="sb-mx-scroll" tabindex="0" role="region" aria-label="' + esc(b.title) + ' (scrolls sideways on mid-size screens)">' +
+      '<table class="sb-mx-t"><caption>' + esc(b.title) + '</caption>' + head + body + '</table></div>' +
+      (b.notes ? '<div class="sb-calc-notes">' + b.notes.map(function (n) { return '<p class="sb-foot">' + rich(n) + '</p>'; }).join('') + '</div>' : '') + '</div>';
+  }
+
+  /* StateMachine: numbered state cards, each listing its exits ("→ STATE when …").
+     Every state and transition is plain text, so it reads in order with a screen reader. */
+  function stateMachine(b) {
+    var idx = {};
+    b.states.forEach(function (s, i) { idx[s.id] = i + 1; });
+    return '<figure class="sb-sm"><ol class="sb-sm-grid" aria-label="' + esc(b.title) + '">' + b.states.map(function (s, i) {
+      var exits = (b.transitions || []).filter(function (t) { return t.from === s.id; });
+      return '<li class="sb-sm-state' + (s.kind ? ' sb-sm-state--' + s.kind : '') + '" id="sm-' + esc(s.id) + '">' +
+        '<span class="sb-sm-n" aria-hidden="true">S' + (i + 1) + '</span><h3><span class="sb-sr">State ' + (i + 1) + ': </span>' + esc(s.name) + '</h3>' +
+        (s.desc ? '<p>' + rich(s.desc) + '</p>' : '') +
+        (exits.length ? '<ul class="sb-sm-exits" aria-label="Exits from ' + esc(s.name) + '">' + exits.map(function (t) {
+          var target = b.states[idx[t.to] - 1];
+          return '<li><span class="sb-sm-arrow" aria-hidden="true">\u2192</span><span><b>S' + idx[t.to] + ' ' + esc(target ? target.name : t.to) + '</b> when ' + rich(t.when) + '</span></li>';
+        }).join('') + '</ul>' : '') + '</li>';
+    }).join('') + '</ol>' +
+      (b.caption ? '<figcaption>' + (b.id ? '<span class="sb-figno">Fig. ' + esc(b.id) + '</span> \u2014 ' : '') + esc(b.caption) + '</figcaption>' : '') + '</figure>';
+  }
+
+  /* SignalChain: parallel source lanes that merge into one output chain, plus the control inputs. */
+  function signalChain(b) {
+    function node(n) { return '<li class="sb-sc-node"><span class="sb-sc-name">' + esc(n.name) + '</span>' + (n.api ? '<span class="sb-sc-api">' + esc(n.api) + '</span>' : '') + '</li>'; }
+    return '<figure class="sb-sc"><div class="sb-sc-lanes">' + b.lanes.map(function (l) {
+      return '<div class="sb-sc-lane"><p class="sb-sc-lbl">' + esc(l.label) + '</p><ol class="sb-sc-row" aria-label="' + esc(l.label) + '">' + l.nodes.map(node).join('') + '</ol></div>';
+    }).join('') + '</div>' +
+      '<div class="sb-sc-merge" aria-hidden="true"></div>' +
+      '<div class="sb-sc-lane sb-sc-lane--out"><p class="sb-sc-lbl">' + esc(b.outLabel || 'Output') + '</p><ol class="sb-sc-row" aria-label="' + esc(b.outLabel || 'Output') + '">' + b.out.map(node).join('') + '</ol></div>' +
+      (b.controls ? '<dl class="sb-sc-ctl">' + b.controls.map(function (c) { return '<div><dt>' + esc(c.k) + '</dt><dd>' + rich(c.v) + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (b.caption ? '<figcaption>' + (b.id ? '<span class="sb-figno">Fig. ' + esc(b.id) + '</span> \u2014 ' : '') + esc(b.caption) + '</figcaption>' : '') + '</figure>';
+  }
+
+  /* Demo mount: a placeholder an external module (b.module) fills in. The fallback text stays if JS for the demo fails. */
+  function demoMount(b) {
+    return '<section class="sb-demo" aria-label="' + esc(b.title) + '"><div data-sb-demo="' + esc(b.id) + '" class="sb-demo-mount">' +
+      '<p class="sb-label">' + esc(b.title) + '</p><p class="sb-lede sb-measure">' + rich(b.fallback) + '</p></div></section>';
+  }
+
   function block(b, ctx) {
     switch (b.type) {
+      case 'matrix':      return matrix(b);
+      case 'stateMachine': return stateMachine(b);
+      case 'signalChain': return signalChain(b);
+      case 'demo':        return demoMount(b);
       case 'bom':         return bom(b);
       case 'funnel':      return funnel(b);
       case 'gradientPlan': return gradientPlan(b);

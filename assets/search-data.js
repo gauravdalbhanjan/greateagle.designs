@@ -76,6 +76,16 @@
       tags: ['comment', 'panel', 'design system', 'enterprise', 'simplified', 'component', 'infrastructure', 'amazon', 'consistency', 'tokens', 'reuse', 'systems thinking', 'ux']
     },
     {
+      id: 'spatialtuner', category: 'work', href: 'home/spatialtuner.html',
+      img: 'assets/thumbnails/env/spatialtuner.webp',
+      title: 'SpatialTuner',
+      desc: 'A radio dial for the room you can\u2019t see: navigation and reach aid concept with a live browser prototype.',
+      cats: ['Accessibility', 'Spatial audio'],
+      metric: 'Interactive prototype',
+      chips: ['Accessibility', 'Web Audio', 'Concept'],
+      tags: ['spatialtuner', 'accessibility', 'blind', 'low vision', 'navigation', 'haptics', 'web audio', 'speech', 'prototype', 'concept']
+    },
+    {
       id: 'bmw', category: 'work', href: 'home/bmw-workspace.html',
       img: 'assets/thumbnails/opening-thumbnail-bmw.gif',
       title: 'BMW Workspace Redesign',
