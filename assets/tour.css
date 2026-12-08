@@ -59,7 +59,7 @@
     .gtour-preview-stage {
       position: fixed; inset: 0; z-index: 430;
       display: flex; align-items: stretch; justify-content: center;
-      background: #0b0e13; opacity: 0; pointer-events: none;
+      background: var(--bg, #fff); opacity: 0; pointer-events: none;
       transition: opacity 0.22s ease;
     }
     .gtour-preview-stage.on { opacity: 1; pointer-events: auto; }
@@ -68,22 +68,64 @@
       background: var(--bg, #fff);
       box-shadow: 0 0 0 1px rgba(25,211,255,0.35), 0 0 48px rgba(0,0,0,0.55);
     }
+    /* The theme step needs the real header control at phone widths. Keep the
+       header height constant so the control has zero vertical drift. */
+    html.gtour-preview .site-header .header-theme-btn { display: inline-flex !important; }
+    html.gtour-preview .site-header .header-search-btn { display: flex !important; }
+    html.gtour-preview .site-header .header-inner,
+    html.gtour-preview .site-header.scrolled .header-inner { height: 64px; }
+    /* Keep the palette on the same vertical anchor when the preview crosses
+       the phone breakpoint; otherwise the search target jumps 188px. */
+    html.gtour-preview .cmd-palette { top: 20vh; }
     /* In preview mode the iframe must receive wheel/touch/clicks; the scrim
        remains visual only and the HUD keeps its own pointer events. */
     .gtour-scrim.gtour-preview-mode { pointer-events: none !important; }
     /* Secondary highlight for the command palette's open panel/list. */
     .gtour-panel-target { outline: 2px solid #19d3ff !important; outline-offset: -2px; }
     [data-theme="light"] .gtour-panel-target { outline-color: #0a8a3c !important; }
-    /* Frozen-morph instruction, shown after 1s without scroll input. */
+    /* Frozen-morph instruction, shown after 1s without input. */
     .hud-scroll-prompt {
       display: none; margin-top: 10px; padding-top: 9px;
       border-top: 1px dashed rgba(var(--hud),0.45);
-      font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
-      color: rgb(var(--hud)); text-transform: uppercase;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+      color: rgb(var(--hud));
     }
     .hud-scroll-prompt.on { display: block; animation: hudPromptPulse 1.2s ease-in-out infinite; }
     @keyframes hudPromptPulse { 0%,100% { opacity: 0.65; } 50% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .hud-scroll-prompt.on { animation: none; } }
+
+    /* Prominent standalone viewport zoom widget. */
+    .hud-viewport {
+      display: flex; flex-direction: column; gap: 12px;
+      margin-top: 16px; padding: 14px 16px;
+      border: 1.5px solid rgba(var(--hud),0.95); border-radius: 18px;
+      background: linear-gradient(180deg, rgba(var(--hud),0.26), rgba(var(--hud),0.09)), rgba(3,10,18,0.92);
+      box-shadow: 0 0 0 1px rgba(var(--hud),0.32), 0 0 28px rgba(var(--hud),0.32), inset 0 0 22px rgba(var(--hud),0.12);
+    }
+    .hud-vp-top { display: flex; align-items: center; gap: 10px; }
+    .hud-vp-ico { width: 24px; height: 24px; flex: none; color: rgb(var(--hud)); }
+    .hud-vp-title { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--hud)); }
+    .hud-vp-value { margin-left: auto; font-size: 13px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .hud-vp-row { display: grid; grid-template-columns: 50px 30px minmax(100px, 1fr) 30px 50px; align-items: center; gap: 10px; }
+    .hud-vp-btn {
+      width: 50px; height: 50px; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid rgba(var(--hud),0.95); background: rgba(var(--hud),0.24);
+      color: #fff; font: 800 28px/1 ui-monospace, Consolas, monospace;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 14px rgba(var(--hud),0.30);
+    }
+    .hud-vp-btn:hover { background: rgba(var(--hud),0.40); }
+    .hud-vp-btn:focus-visible { outline: 2px solid rgb(var(--hud)); outline-offset: 2px; }
+    .hud-vp-mode { width: 28px; height: 28px; color: rgb(var(--hud)); }
+    .hud-vp-range { width: 100%; min-width: 0; height: 6px; accent-color: rgb(var(--hud)); cursor: pointer; }
+    .hud-vp-cta { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: rgba(255,255,255,0.92); text-align: center; }
+    [data-theme="light"] .hud-vp-cta, [data-theme="light"] .hud-vp-value { color: #e8fff0; }
+    @media (max-width: 600px) {
+      .hud-viewport { padding: 12px; gap: 10px; }
+      .hud-vp-row { grid-template-columns: 44px 24px minmax(70px, 1fr) 24px 44px; gap: 8px; }
+      .hud-vp-btn { width: 44px; height: 44px; font-size: 24px; }
+      .hud-vp-cta { font-size: 10px; }
+    }
 
     /* ── Ambient HUD layer (faint, below card, non-interactive) ── */
     .hud-ambient { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: var(--hud-ambient-opacity); }
@@ -453,17 +495,30 @@
 [data-theme="light"] .gtour-win { border-color: #0E7490; box-shadow: 0 0 0 4px rgba(14, 116, 144, 0.16), 0 0 24px rgba(14, 116, 144, 0.28); }
 @media (prefers-reduced-motion: reduce) { .gtour-win { transition: none; } }
 
+/* Secondary header highlights: parent-level outline above the dimming scrim,
+   used when the header search / booking CTA is a secondary target. */
+.gtour-header-win { position: fixed; z-index: 452; pointer-events: none; border-radius: 10px;
+  opacity: 0; border: 2px solid #19d3ff;
+  box-shadow: 0 0 0 3px rgba(25,211,255,0.22), 0 0 20px rgba(25,211,255,0.55);
+  transition: opacity 0.15s ease;
+}
+.gtour-header-win.on { opacity: 1; }
+[data-theme="light"] .gtour-header-win { border-color: #0a8a3c;
+  box-shadow: 0 0 0 3px rgba(10,138,60,0.20), 0 0 20px rgba(10,138,60,0.45);
+}
 
-/* Spotlight v2: the outlined window's huge shadow dims everything else, so the
-   box being explained is shown at full brightness in every browser. */
+
+/* Spotlight v3: an inline SVG evenodd path cuts the clear target/header
+   holes, independently of CSS clip-path path() support. */
 .gtour-scrim.gtour-scrim--win { background: transparent !important; }
+.gtour-dim-path { fill: rgba(0,0,0,0.65); }
+[data-theme="light"] .gtour-dim-path { fill: rgba(8,24,14,0.40); }
 .gtour-win.on {
-  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.18), 0 0 28px rgba(34, 211, 238, 0.35), 0 0 0 200vmax rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.18), 0 0 28px rgba(34, 211, 238, 0.35);
 }
 [data-theme="light"] .gtour-win.on {
-  box-shadow: 0 0 0 4px rgba(14, 116, 144, 0.16), 0 0 24px rgba(14, 116, 144, 0.28), 0 0 0 200vmax rgba(8, 24, 14, 0.40);
+  box-shadow: 0 0 0 4px rgba(14, 116, 144, 0.16), 0 0 24px rgba(14, 116, 144, 0.28);
 }
-
 
 /* ═══ Walkthrough on phones: card docked at the bottom, compact chrome ═══ */
 @media (max-width: 600px) {

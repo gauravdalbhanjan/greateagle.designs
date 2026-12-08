@@ -66,35 +66,35 @@
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     blog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
   };
-  // Each step names a live target. Optional `palette` opens the command
-  // palette, and optional `targets` lets scroll-morphing move through real
-  // cards/filter buttons inside the same-origin preview iframe.
+  // Each step names one live target. Scrolling only changes the preview width;
+  // the user can click the live content directly to interact with it.
   var STEPS = [
-    { sel: '#cmdPaletteOpen', panelSel: '#cmdPalette', listSel: '#cmdList', palette: true, name: 'Search',
+    { sel: '#cmdPalette .cmd-search-row', panelSel: '#cmdPalette', listSel: '#cmdList', palette: true, name: 'Search',
       title: 'Search & command palette',
-      body: 'Open the command palette, then scroll to morph the live page from desktop to phone width.',
-      hint: 'Scroll to morph. Click Next when you are ready.',
+      body: 'Open search. Scroll or use \u2212 / +.',
+      hint: '',
       readouts: [ ['ROUTES', '\u221E'], ['PREVIEW', 'LIVE'] ] },
     { sel: '#navThemeToggle', name: 'Theme',
       title: 'Light or dark mode',
-      body: "Switch the site's look to whatever is easier on your eyes. It remembers your choice.",
-      hint: 'Scroll to morph the live header.',
+      body: 'Switch theme. Scroll or use \u2212 / +.',
+      hint: '',
       readouts: [ ['LUMENS', '72%', 0.72], ['MODE', 'DUAL'] ] },
+    { sel: '.header-cta[data-open="booking"]', name: 'Book a call',
+      title: 'Book a call',
+      body: 'Preview the live booking flow.',
+      hint: '',
+      booking: true,
+      readouts: [ ['FLOW', 'LIVE'], ['TIME', '30 MIN'] ] },
     { sel: '#featuredGrid', name: 'Featured work',
-      title: 'Featured work, from desktop to phone',
-      body: 'Scroll to move through OPEX, SousChef Lite, Alexa and BMW while the real grid responds to the preview width.',
-      hint: 'Scroll to morph and move through the four cards.',
-      targets: [
-        '#featuredGrid .work-card[href="home/opex-allocation.html"]',
-        '#featuredGrid .work-card[href="home/sous-chef-device.html"]',
-        '#featuredGrid .work-card[href="home/alexa-virtual-assistant.html"]',
-        '#featuredGrid .work-card[href="home/bmw-workspace.html"]'
-      ],
+      title: 'Featured work',
+      body: 'Resize the live project grid.',
+      hint: '',
       readouts: [ ['PROJECTS', '04'], ['GRID', 'LIVE'] ] },
     { sel: '#moreWorkFilters', name: 'Work filters',
-      title: 'One grid, five live filters',
-      body: 'Keep scrolling to cycle All, Product & UX, Enterprise & FinTech, AI & Privacy, and Industrial & Spatial.',
-      hint: 'Scroll to morph and cycle all five filters.',
+      title: 'Live work filters',
+      body: 'Watch all five tabs filter the grid.',
+      hint: '',
+      filterCycle: true,
       targets: [
         '#moreWorkFilters .filter-btn[data-filter="all"]',
         '#moreWorkFilters .filter-btn[data-filter="product"]',
@@ -102,24 +102,29 @@
         '#moreWorkFilters .filter-btn[data-filter="ai"]',
         '#moreWorkFilters .filter-btn[data-filter="spatial"]'
       ],
-      filterCycle: true,
-      chips2: ['All', 'Product & UX', 'Enterprise & FinTech', 'AI & Privacy', 'Industrial & Spatial'],
-      readouts: [ ['VIEWS', '05'], ['FILTER', 'LIVE'] ] },
-    { sel: '#moreWorkGrid', name: 'Case studies',
-      title: 'Deep-dive case studies',
-      body: 'Scroll to move between Executive Metrics and the FP&A Design System while the project grid responds.',
-      hint: 'Scroll to morph and switch case studies.',
-      targets: [
-        '#moreWorkGrid .work-card[href="home/executive-metrics.html"]',
-        '#moreWorkGrid .work-card[href="home/design-system-comment-panel.html"]'
-      ],
-      readouts: [ ['FILES', '02'], ['ACCESS', 'GRANTED'] ] }
+      readouts: [ ['VIEWS', '05'], ['AUTO', '1s'] ] },
+    { sel: '#testimonials .section-title', name: 'Working with me',
+      title: 'What people say',
+      body: 'Read the testimonials, then finish.',
+      hint: '',
+      readouts: [ ['VOICES', '04'], ['STATUS', 'OPEN'] ] }
   ];
   /* New homepage: use the updated step targets, and drop any step whose
      target is missing instead of breaking the tour. */
   STEPS = (window.GED_STEP_OVERRIDES || STEPS).filter(function (s) {
     return s.sel.split(',').some(function (q) { return document.querySelector(q.trim()); });
   });
+  var CASE_STUDY_PATHS = Object.create(null);
+  (window.PROJECTS || []).forEach(function (p) {
+    if (!p || !p.href) return;
+    try { CASE_STUDY_PATHS[new URL(p.href, location.href).pathname] = true; } catch (e) {}
+  });
+  function isCaseStudyHref(href) {
+    try {
+      var u = new URL(href, location.href);
+      return u.origin === location.origin && !!CASE_STUDY_PATHS[u.pathname];
+    } catch (e) { return false; }
+  }
   var stepIdx = 0;
   var focusEl = null;
   var menuGroup = null, gedHeader = null;
@@ -131,17 +136,45 @@
   var preview = {
     stage: null, frame: null, win: null, doc: null, ready: false, pending: null,
     width: window.innerWidth, targetWidth: window.innerWidth, virtual: 0,
-    raf: null, idleTimer: null, state: 'IDLE', targetIndex: -1,
-    filterIndex: -1, panelOpen: false, morphFrom: window.innerWidth,
-    morphStart: 0, morphDur: 180
+    raf: null, idleTimer: null, autoAdvanceTimer: null, state: 'IDLE', panelOpen: false,
+    morphFrom: window.innerWidth, morphStart: 0, morphDur: 180,
+    navigated: false, anchorY: null, anchorX: null, anchorArmed: false,
+    filterTimer: null, filterIndex: 0, bookingOpen: false
   };
-  var scrollPrompt = null;
+  var vpRange = null, vpValue = null;
   if (tCard) {
+    var viewportControls = document.createElement('div');
+    viewportControls.className = 'hud-viewport';
+    viewportControls.innerHTML =
+      '<div class="hud-vp-top">' +
+        '<svg class="hud-vp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="18" rx="5"/><path d="M12 6v4"/><path d="M5 11l-2 2 2 2M19 11l2 2-2 2"/></svg>' +
+        '<span class="hud-vp-title">Viewport</span>' +
+        '<output class="hud-vp-value" id="gtourVpValue" for="gtourVpRange">100% · Desktop</output>' +
+      '</div>' +
+      '<div class="hud-vp-row">' +
+        '<button type="button" class="hud-vp-btn" data-vp="narrow" aria-label="Narrow preview">\u2212</button>' +
+        '<span class="hud-vp-mode" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="18" rx="2"/><path d="M10 18h2"/></svg></span>' +
+        '<input type="range" id="gtourVpRange" class="hud-vp-range" min="390" max="1440" step="10" value="1440" aria-label="Preview width" />' +
+        '<span class="hud-vp-mode" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="10" rx="1"/><path d="M6 17h6M9 13v4"/></svg></span>' +
+        '<button type="button" class="hud-vp-btn" data-vp="wide" aria-label="Widen preview">+</button>' +
+      '</div>' +
+      '<div class="hud-vp-cta">Scroll or use \u2212 / + to resize viewport</div>';
+    tCard.appendChild(viewportControls);
+    vpRange = viewportControls.querySelector('input');
+    vpValue = viewportControls.querySelector('output');
+    viewportControls.querySelector('[data-vp="narrow"]').addEventListener('click', function () {
+      setViewportWidth(preview.width - Math.max(80, (fullPreviewWidth() - minPreviewWidth()) / 8));
+    });
+    viewportControls.querySelector('[data-vp="wide"]').addEventListener('click', function () {
+      setViewportWidth(preview.width + Math.max(80, (fullPreviewWidth() - minPreviewWidth()) / 8));
+    });
+    vpRange.addEventListener('input', function () { setViewportWidth(+vpRange.value); });
+
     scrollPrompt = document.createElement('div');
     scrollPrompt.id = 'gtourScrollPrompt';
     scrollPrompt.className = 'hud-scroll-prompt';
     scrollPrompt.setAttribute('role', 'status');
-    scrollPrompt.textContent = 'Click Next for next step';
+    scrollPrompt.textContent = 'Click anywhere for next step';
     tCard.appendChild(scrollPrompt);
   }
   function tourDoc() { return preview.doc || document; }
@@ -154,25 +187,70 @@
   function currentStepEl(step) {
     if (!step) return null;
     if (step.palette && preview.panelOpen) {
+      var bar = firstEl(step.sel); if (bar) return bar;
       var panel = q(step.panelSel); if (panel) return panel;
     }
-    if (step.targets && step.targets.length && preview.virtual > 0.001) {
-      var idx = Math.min(step.targets.length - 1, Math.floor(preview.virtual * step.targets.length));
-      var target = q(step.targets[idx]); if (target && target.getClientRects().length) return target;
+    if (step.booking) {
+      var dialog = q('#gcBooking[open], #gcContact[open]');
+      if (dialog) return dialog;
     }
     return firstEl(step.sel);
   }
   function fullPreviewWidth() { return preview.stage ? preview.stage.clientWidth : window.innerWidth; }
   function minPreviewWidth() { return Math.min(390, fullPreviewWidth()); }
   function showScrollPrompt(on) { if (scrollPrompt) scrollPrompt.classList.toggle('on', !!on); }
+  function syncViewportControls() {
+    if (!vpRange) return;
+    var full = Math.round(fullPreviewWidth()), min = Math.round(minPreviewWidth());
+    vpRange.min = String(min);
+    vpRange.max = String(full);
+    vpRange.value = String(Math.round(preview.width));
+    if (vpValue) {
+      var w = Math.round(preview.width);
+      vpValue.textContent = w <= min + 1 ? w + 'px · Mobile' : w >= full - 1 ? Math.round(w / full * 100) + '% · Desktop' : w + 'px';
+      vpRange.setAttribute('aria-valuetext', vpValue.textContent);
+    }
+  }
   function applyPreviewWidth() {
     if (!preview.frame) return;
     preview.frame.style.width = Math.round(preview.width) + 'px';
+    syncViewportControls();
+  }
+  function setViewportWidth(width) {
+    if (!tourActive() || preview.state === 'RESET_WIDTH') return;
+    var full = fullPreviewWidth(), min = minPreviewWidth();
+    width = Math.max(min, Math.min(full, width));
+    if (preview.state === 'AUTO_RUNNING') {
+      clearTimeout(autoTimer);
+      dialPause();
+      preview.state = 'MORPHING';
+    } else if (preview.state === 'FROZEN') {
+      preview.state = 'MORPHING';
+    } else if (preview.state !== 'MORPHING') {
+      return;
+    }
+    showScrollPrompt(false);
+    if (!preview.anchorArmed) captureTargetAnchor(currentStepEl(STEPS[stepIdx]));
+    preview.virtual = full === min ? 0 : (full - width) / (full - min);
+    preview.width = width;
+    preview.targetWidth = width;
+    preview.morphFrom = width;
+    preview.morphStart = (window.performance && performance.now) ? performance.now() : Date.now();
+    applyPreviewWidth();
+    var el = currentStepEl(STEPS[stepIdx]);
+    keepTargetInView(el);
+    repositionCurrent();
+    scheduleMorphIdle();
   }
   function syncPanelHighlights(step) {
     qAll('.gtour-panel-target').forEach(function (el) { el.classList.remove('gtour-panel-target'); });
     if (step && step.palette && preview.panelOpen) {
-      [step.panelSel, step.listSel].forEach(function (sel) {
+      ['#cmdPaletteOpen', step.sel, step.panelSel, step.listSel].forEach(function (sel) {
+        var el = sel && q(sel); if (el) el.classList.add('gtour-panel-target');
+      });
+    }
+    if (step && step.booking) {
+      ['#site-header .header-cta[data-open="booking"]', '#gcBooking', '#gcContact'].forEach(function (sel) {
         var el = sel && q(sel); if (el) el.classList.add('gtour-panel-target');
       });
     }
@@ -182,17 +260,45 @@
       try { preview.doc.dispatchEvent(new preview.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (e) {}
     }
     preview.panelOpen = false;
+    preview.bookingOpen = false;
+    if (preview.surfaceTimer) { clearInterval(preview.surfaceTimer); preview.surfaceTimer = null; }
+    qAll('#gcBooking[open], #gcContact[open]').forEach(function (d) { try { d.close(); } catch (e) {} });
     qAll('.gtour-panel-target').forEach(function (el) { el.classList.remove('gtour-panel-target'); });
   }
   function openStepSurface(step) {
     if (step && step.palette && preview.win && preview.win.GED && typeof preview.win.GED.openPalette === 'function') {
       try { preview.win.GED.openPalette(); preview.panelOpen = true; } catch (e) { preview.panelOpen = false; }
     }
+    if (step && step.booking) {
+      var cta = firstEl(step.sel);
+      if (cta) {
+        preview.bookingOpen = true;             // pause auto-advance while the dialog is open
+        clearTimeout(autoTimer);
+        if (typeof dialPause === 'function') dialPause();
+        cta.click();
+        var tries = 0;
+        if (preview.surfaceTimer) clearInterval(preview.surfaceTimer);
+        preview.surfaceTimer = setInterval(function () {
+          var dialog = q('#gcBooking[open], #gcContact[open]');
+          if (dialog) {
+            clearInterval(preview.surfaceTimer); preview.surfaceTimer = null;
+            preview.anchorY = null; preview.anchorX = null;
+            keepTargetInView(dialog);
+            captureTargetAnchor(dialog);
+            repositionCurrent();
+            syncPanelHighlights(STEPS[stepIdx]);
+          } else if (++tries > 60) {
+            clearInterval(preview.surfaceTimer); preview.surfaceTimer = null;
+          }
+        }, 50);
+      }
+    }
     syncPanelHighlights(step);
   }
   function syncPreviewRefs() {
     preview.doc = preview.frame.contentDocument;
     preview.win = preview.frame.contentWindow;
+    preview.doc.documentElement.classList.add('gtour-preview');
     gedHeader = preview.doc.getElementById('gedHeader') || preview.doc.querySelector('.ged-header') || preview.doc.getElementById('site-header');
     menuGroup = preview.doc.getElementById('gedMenuGroup');
   }
@@ -201,6 +307,7 @@
     if (gedHeader) { gedHeader.classList.remove('gtour-focus'); gedHeader.classList.remove('gtour-above-scrim'); }
     if (menuGroup) menuGroup.classList.remove('ged-fly-open');
     closeStepSurface();
+    stopFilterDemo(true);
   }
   function setFocusTarget(el) {
     if (!el || focusEl === el) return;
@@ -211,9 +318,10 @@
   var hovering = false, autoTimer = null;   // hover pauses auto-advance
   var passToken = 0;                         // cancels stale positioning passes
   var settleTimer = null, revealReposTimer = null;
+  var cutRect = null, headerCutRect = null;
   function clearTimers() {
     clearTimeout(seqTimer); clearTimeout(autoTimer); clearTimeout(typeTimer); clearTimeout(roTimer);
-    clearTimeout(settleTimer); clearTimeout(revealReposTimer); clearTimeout(preview.idleTimer);
+    clearTimeout(settleTimer); clearTimeout(revealReposTimer); clearTimeout(preview.idleTimer); clearTimeout(preview.autoAdvanceTimer);
     if (typeof dialStop === 'function') dialStop();
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -237,6 +345,13 @@
     stage.appendChild(frame);
     document.body.appendChild(stage);
     frame.addEventListener('load', function () {
+      var firstLoad = !preview.ready;
+      var navigatedHref = '';
+      try { navigatedHref = preview.win.location.href; } catch (e) {}
+      if (!firstLoad && tourActive() && navigatedHref && isCaseStudyHref(navigatedHref)) {
+        leaveTourForCaseStudy(navigatedHref);
+        return;
+      }
       syncPreviewRefs();
       preview.ready = true;
       preview.width = fullPreviewWidth();
@@ -244,6 +359,14 @@
       applyPreviewWidth();
       attachPreviewInput();
       requestAnimationFrame(function () { stage.classList.add('on'); });
+      if (!firstLoad && tourActive()) {
+        preview.navigated = true;
+        if (firstEl(STEPS[stepIdx] && STEPS[stepIdx].sel)) {
+          positionStep();                 // returned to the homepage
+        } else {
+          showPreviewChanged();
+        }
+      }
       var cbs = preview.pending || []; preview.pending = [];
       cbs.forEach(function (fn) { try { fn(); } catch (e) {} });
     });
@@ -251,6 +374,16 @@
     url.searchParams.set('ged_preview', '1');
     url.hash = '';
     frame.src = url.href;
+  }
+
+  function showPreviewChanged() {
+    tTitle.textContent = 'Preview changed';
+    tText.textContent = 'Use Next to continue the tour.';
+    tHint.textContent = '';
+    clearWindow();
+    spot.classList.remove('lock', 'scanning');
+    arrow.classList.remove('draw');
+    showScrollPrompt(true);
   }
 
   function closePreview(cb) {
@@ -261,9 +394,11 @@
       if (stage.parentNode) stage.parentNode.removeChild(stage);
       if (preview.raf) { cancelAnimationFrame(preview.raf); preview.raf = null; }
       clearTimeout(preview.idleTimer);
+      clearTimeout(preview.autoAdvanceTimer);
+      if (preview.filterTimer) { clearInterval(preview.filterTimer); preview.filterTimer = null; }
       preview.stage = null; preview.frame = null; preview.win = null; preview.doc = null;
       preview.ready = false; preview.pending = null; preview.panelOpen = false;
-      preview.virtual = 0; preview.targetIndex = -1; preview.filterIndex = -1;
+      preview.virtual = 0;
       gedHeader = null; menuGroup = null;
       if (cb) cb();
     }, reduce ? 0 : 220);
@@ -275,13 +410,26 @@
     preview.doc.addEventListener('wheel', onPreviewWheel, { passive: false });
     preview.doc.addEventListener('touchstart', onPreviewTouchStart, { passive: true });
     preview.doc.addEventListener('touchmove', onPreviewTouchMove, { passive: false });
-    // Keep the preview on the homepage while still allowing buttons, fields,
-    // filter tabs and the command palette to work.
+    preview.doc.addEventListener('keydown', onPreviewKeyDown, false);
+    // Interactive elements keep their normal behavior. Clicks on the page
+    // background advance the tour, matching the Next button.
     preview.doc.addEventListener('click', function (e) {
-      if (!tourActive()) return;
-      var block = e.target.closest && e.target.closest('a[href], [role="option"]');
-      if (block) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
+      if (!tourActive() || preview.state === 'RESET_WIDTH') return;
+      var card = e.target.closest && e.target.closest('a.work-card[href]');
+      if (card && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+          (!card.target || card.target === '_self') && isCaseStudyHref(card.href)) {
+        e.preventDefault();
+        e.stopPropagation();
+        leaveTourForCaseStudy(card.href);
+        return;
+      }
+      var interactive = e.target.closest && e.target.closest(
+        'a[href], button, input, textarea, select, [role="button"], [role="option"], [role="tab"], .filter-btn, .work-card, #cmdPalette, #cmdPaletteOpen, .header-theme-btn, .header-search-btn'
+      );
+      if (interactive) return;
+      e.preventDefault();
+      nextStep();
+    }, false);
     preview.win.addEventListener('scroll', function () {
       if (tourActive() && !ending && preview.state !== 'MORPHING') repositionCurrent();
     }, { passive: true });
@@ -290,6 +438,10 @@
   function onPreviewWheel(e) {
     if (!tourActive() || e.ctrlKey) return;
     e.preventDefault();
+    // site.js owns a window-level momentum-scroll wheel handler. Keep the
+    // tour's zoom gesture from ever reaching it; otherwise that handler keeps
+    // scrolling the iframe while the tour tries to hold the target centred.
+    e.stopPropagation();
     if (preview.state === 'RESET_WIDTH') return;
     var unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? tourWin().innerHeight : 1;
     handleMorphDelta(e.deltaY * unit);
@@ -308,6 +460,33 @@
     previewTouchY = y;
     handleMorphDelta(delta);
   }
+  function onPreviewKeyDown(e) {
+    if (!tourActive() || !e.isTrusted) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    var k = e.key;
+    // The iframe has its own site.js keyboard scroller. Handle tour controls
+    // here and stop the event before it reaches that window-level handler.
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); abortTour(); return; }
+    if (k === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); clearTimeout(autoTimer); nextStep(); return; }
+    if (k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); clearTimeout(autoTimer); prevStep(); return; }
+    if (k === ' ' || k === 'Spacebar') {
+      e.preventDefault(); e.stopPropagation(); clearTimeout(autoTimer); nextStep(); return;
+    }
+    if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp' || k === 'Home' || k === 'End') {
+      e.preventDefault(); e.stopPropagation();
+    }
+  }
+
+  function scheduleMorphIdle() {
+    clearTimeout(preview.idleTimer);
+    clearTimeout(preview.autoAdvanceTimer);
+    preview.idleTimer = setTimeout(freezeMorph, 1000);
+    preview.autoAdvanceTimer = setTimeout(function () {
+      if (!tourActive() || ending) return;
+      if (preview.state === 'FROZEN' || preview.state === 'MORPHING') nextStep();
+    }, 2000);
+  }
 
   function handleMorphDelta(delta) {
     if (!tourActive() || ending || preview.state === 'RESET_WIDTH') return;
@@ -321,37 +500,53 @@
       return;
     }
     showScrollPrompt(false);
+    if (!preview.anchorArmed) captureTargetAnchor(currentStepEl(STEPS[stepIdx]));
     preview.virtual = Math.max(0, Math.min(1, preview.virtual + delta / 900));
     preview.targetWidth = fullPreviewWidth() - preview.virtual * (fullPreviewWidth() - minPreviewWidth());
     preview.morphFrom = preview.width;
     preview.morphStart = (window.performance && performance.now) ? performance.now() : Date.now();
     preview.morphDur = 180;
     if (!preview.raf) preview.raf = requestAnimationFrame(morphLoop);
-    clearTimeout(preview.idleTimer);
-    preview.idleTimer = setTimeout(freezeMorph, 1000);
+    scheduleMorphIdle();
   }
 
-  function updateMorphTargets() {
-    var step = STEPS[stepIdx]; if (!step) return;
-    if (step.targets && step.targets.length) {
-      var idx = Math.min(step.targets.length - 1, Math.floor(preview.virtual * step.targets.length));
-      if (idx !== preview.targetIndex) preview.targetIndex = idx;
-      if (step.filterCycle && idx !== preview.filterIndex) {
-        preview.filterIndex = idx;
-        var btn = q(step.targets[idx]);
-        if (btn) btn.click();                 // real click updates aria-selected + grid
+  function keepTargetInView(el) {
+    if (!preview.win || !el || !el.getBoundingClientRect) return;
+    var r = el.getBoundingClientRect();
+    var cy = r.top + r.height / 2, cx = r.left + r.width / 2;
+    if (preview.anchorArmed && preview.anchorY != null) {
+      // Zero-drift lock: keep the target's centre on the same screen
+      // coordinate while the iframe reflows, correcting before paint.
+      var dy = cy - preview.anchorY;
+      var dx = cx - (preview.anchorX == null ? cx : preview.anchorX);
+      if (Math.abs(dy) > 0.5 || Math.abs(dx) > 0.5) {
+        try { preview.win.scrollTo({ top: preview.win.scrollY + dy, left: preview.win.scrollX + dx, behavior: 'instant' }); }
+        catch (e) { preview.win.scrollTo(preview.win.scrollX + dx, preview.win.scrollY + dy); }
       }
+      return;
     }
-    var desired = currentStepEl(step);
-    if (desired && !step.palette) setFocusTarget(desired);
+    var vw = preview.win.innerWidth, vh = preview.win.innerHeight;
+    var top = preview.win.scrollY + cy - vh / 2;
+    var left = preview.win.scrollX + cx - vw / 2;
+    top = Math.max(0, top); left = Math.max(0, left);
+    if (Math.abs(preview.win.scrollY - top) > 1 || Math.abs(preview.win.scrollX - left) > 1) {
+      try { preview.win.scrollTo({ top: top, left: left, behavior: 'instant' }); }
+      catch (e) { preview.win.scrollTo(left, top); }
+    }
+  }
+  function captureTargetAnchor(el) {
+    if (!preview.win || !el || !el.getBoundingClientRect) return;
+    var r = el.getBoundingClientRect();
+    preview.anchorY = r.top + r.height / 2;
+    preview.anchorX = r.left + r.width / 2;
+    preview.anchorArmed = true;
   }
 
   function freezeMorph() {
     if (preview.state !== 'MORPHING') return;
     preview.state = 'FROZEN';
-    // Keep easing toward the scroll-selected width, then hold it. The state
-    // (not the animation) is frozen, so no auto-advance can occur.
-    updateMorphTargets();
+    // Keep easing toward the scroll-selected width, then hold it until the
+    // 2-second idle timer advances the step.
     repositionCurrent();
     showScrollPrompt(true);                   // no auto-advance: wait for Next
   }
@@ -379,25 +574,20 @@
     var me = 1 - Math.pow(1 - mp, 3);
     preview.width = preview.morphFrom + (preview.targetWidth - preview.morphFrom) * me;
     applyPreviewWidth();
-    updateMorphTargets();
     repositionCurrent();
     if (mp < 1) { preview.raf = requestAnimationFrame(morphLoop); return; }
     preview.width = preview.targetWidth;
     applyPreviewWidth();
-    updateMorphTargets();
     repositionCurrent();
     preview.raf = null;
   }
 
   function resetMorph(cb) {
     clearTimeout(preview.idleTimer);
+    clearTimeout(preview.autoAdvanceTimer);
     showScrollPrompt(false);
     preview.virtual = 0;
-    preview.targetIndex = -1;
-    preview.filterIndex = -1;
-    // Do not carry a restrictive filter into the deep-dive step.
-    var all = q('#moreWorkFilters .filter-btn[data-filter="all"]');
-    if (all && all.getAttribute('aria-selected') !== 'true') all.click();
+    preview.anchorY = null; preview.anchorX = null; preview.anchorArmed = false;
     if (!preview.frame || !preview.ready) {
       preview.state = 'AUTO_RUNNING';
       if (cb) cb();
@@ -469,35 +659,123 @@
     return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
   }
 
-  /* Spotlight window: the scrim keeps the page dim but cuts a clear, outlined
-     window exactly around the target, so the box being explained is always
-     fully visible. This does not depend on lifting the element above the scrim
-     (which fails when a parent section creates its own stacking layer). */
+  /* Spotlight window: the scrim keeps the page dim but cuts clear holes around
+     the active target and any secondary header target. */
+  function roundedRectPath(x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    return 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) +
+      'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) +
+      'V' + (y + h - r) + 'Q' + (x + w) + ' ' + (y + h) + ' ' + (x + w - r) + ' ' + (y + h) +
+      'H' + (x + r) + 'Q' + x + ' ' + (y + h) + ' ' + x + ' ' + (y + h - r) +
+      'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Z';
+  }
+  function ensureDimSvg() {
+    var svg = document.getElementById('gtourDim');
+    if (svg) return svg;
+    var NS = 'http://www.w3.org/2000/svg';
+    svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('id', 'gtourDim');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('id', 'gtourDimPath');
+    path.setAttribute('class', 'gtour-dim-path');
+    path.setAttribute('fill-rule', 'evenodd');
+    path.setAttribute('clip-rule', 'evenodd');
+    svg.appendChild(path);
+    tourScrim.appendChild(svg);
+    return svg;
+  }
+  function applyScrimCutouts() {
+    if (!tourScrim) return;
+    var svg = document.getElementById('gtourDim');
+    if (!cutRect) { if (svg) svg.style.display = 'none'; return; }
+    svg = ensureDimSvg();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    svg.style.display = '';
+    svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+    var d = 'M0 0H' + vw + 'V' + vh + 'H0Z ' + roundedRectPath(cutRect.x, cutRect.y, cutRect.w, cutRect.h, cutRect.r);
+    if (headerCutRect) {
+      d += ' ' + roundedRectPath(headerCutRect.x, headerCutRect.y, headerCutRect.w, headerCutRect.h, headerCutRect.r);
+    }
+    var path = document.getElementById('gtourDimPath');
+    if (path) path.setAttribute('d', d);
+  }
   function cutWindow(x, y, w, h) {
     if (!tourScrim) return;
-    var vw = window.innerWidth, vh = window.innerHeight, r = 8;
     x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-    var outer = 'M0 0H' + vw + 'V' + vh + 'H0Z';
-    var inner = 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) +
-      'V' + (y + h - r) + 'Q' + (x + w) + ' ' + (y + h) + ' ' + (x + w - r) + ' ' + (y + h) +
-      'H' + (x + r) + 'Q' + x + ' ' + (y + h) + ' ' + x + ' ' + (y + h - r) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Z';
-    /* The window's own huge shadow now does the dimming (works in every browser);
-       the scrim stays in place, transparent, only to block clicks on the page. */
+    cutRect = { x: x, y: y, w: w, h: h, r: 8 };
     tourScrim.classList.add('gtour-scrim--win');
     var ring = document.getElementById('gtourWin');
     if (!ring) { ring = document.createElement('div'); ring.id = 'gtourWin'; ring.className = 'gtour-win'; ring.setAttribute('aria-hidden', 'true'); document.body.appendChild(ring); }
     ring.style.left = x + 'px'; ring.style.top = y + 'px'; ring.style.width = w + 'px'; ring.style.height = h + 'px';
     ring.classList.add('on');
+    applyScrimCutouts();
   }
   function clearWindow() {
-    if (tourScrim) tourScrim.classList.remove('gtour-scrim--win');
-    var ring = document.getElementById('gtourWin'); if (ring) ring.classList.remove('on');
+    cutRect = null; headerCutRect = null;
+    if (tourScrim) {
+      tourScrim.classList.remove('gtour-scrim--win');
+      tourScrim.style.removeProperty('clip-path');
+    }
+    var dim = document.getElementById('gtourDim');
+    if (dim) dim.style.display = 'none';
+    var ring = document.getElementById('gtourWin');
+    if (ring) ring.classList.remove('on');
+    var headerRing = document.getElementById('gtourHeaderWin');
+    if (headerRing) headerRing.classList.remove('on');
+  }
+
+  // Header targets live inside the iframe, below the parent's dimming
+  // scrim. Mirror their outline into a parent-level ring and cut a clear
+  // hole so Search and Book a Call stay bright at every preview width.
+  function syncHeaderHighlight(step) {
+    var sel = step && step.palette ? '#cmdPaletteOpen'
+      : step && step.booking ? '#site-header .header-cta[data-open="booking"]' : null;
+    var ring = document.getElementById('gtourHeaderWin');
+    var target = sel && q(sel);
+    if (!target || !preview.frame) {
+      headerCutRect = null; applyScrimCutouts();
+      if (ring) ring.classList.remove('on');
+      return;
+    }
+    var r = target.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) {
+      headerCutRect = null; applyScrimCutouts();
+      if (ring) ring.classList.remove('on');
+      return;
+    }
+    if (!ring) {
+      ring = document.createElement('div');
+      ring.id = 'gtourHeaderWin';
+      ring.className = 'gtour-header-win';
+      ring.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(ring);
+    }
+    var fr = preview.frame.getBoundingClientRect();
+    var pad = 6;
+    var x = fr.left + r.left - pad, y = fr.top + r.top - pad;
+    var w = r.width + pad * 2, h = r.height + pad * 2;
+    headerCutRect = { x: x, y: y, w: w, h: h, r: 10 };
+    ring.style.left = Math.round(x) + 'px';
+    ring.style.top = Math.round(y) + 'px';
+    ring.style.width = Math.round(w) + 'px';
+    ring.style.height = Math.round(h) + 'px';
+    ring.classList.add('on');
+    applyScrimCutouts();
   }
   function layoutStep(el, step) {
     var r0 = el.getBoundingClientRect();
     var fr = preview.frame ? preview.frame.getBoundingClientRect() : { left: 0, top: 0 };
-    // Convert iframe-local coordinates into the parent HUD's viewport.
-    var sr = { left: r0.left + fr.left, top: r0.top + fr.top, width: r0.width, height: r0.height };
+    // Clamp to the iframe's visible viewport so a large grid never pushes the
+    // reticle/cutout off-screen while the preview narrows.
+    var vw = preview.win ? preview.win.innerWidth : window.innerWidth;
+    var vh = preview.win ? preview.win.innerHeight : window.innerHeight;
+    var l = Math.max(0, r0.left), t = Math.max(0, r0.top);
+    var rr = Math.min(vw, r0.right), bb = Math.min(vh, r0.bottom);
+    var sr = (rr > l && bb > t)
+      ? { left: l + fr.left, top: t + fr.top, width: rr - l, height: bb - t }
+      : { left: r0.left + fr.left, top: r0.top + fr.top, width: r0.width, height: r0.height };
     var BR = 6;                                   // tight bracket margin
     // Reticle box = target + 6px on each side.
     var rx = sr.left - BR, ry = sr.top - BR, rw = sr.width + BR * 2, rh = sr.height + BR * 2;
@@ -586,6 +864,7 @@
     leaderPath.setAttribute('d', path);
     // End dot at the card edge.
     if (leaderDot) { leaderDot.setAttribute('cx', Math.round(ex)); leaderDot.setAttribute('cy', Math.round(ey)); }
+    syncHeaderHighlight(step);
   }
 
   // Build the readout list with a fixed 10-segment bar (filled by ratio).
@@ -607,7 +886,9 @@
     if (!tour.classList.contains('on')) return;
     var step = STEPS[stepIdx]; if (!step) return;
     var el = currentStepEl(step);
-    if (el) layoutStep(el, step);
+    if (!el) return;
+    keepTargetInView(el);
+    layoutStep(el, step);
   }
 
   function positionStep() {
@@ -615,11 +896,15 @@
     clearTimers(); clearFocus();
     openStepSurface(step);
     var el = currentStepEl(step);
-    if (!el) { nextStep(); return; }
+    if (!el) {
+      advanceLock = false;
+      tHead.textContent = 'TARGET ' + pad2(stepIdx + 1) + '/' + pad2(STEPS.length) + ' \u00b7 PREVIEW';
+      showPreviewChanged();
+      return;
+    }
     preview.state = 'AUTO_RUNNING';
     preview.virtual = 0;
-    preview.targetIndex = -1;
-    preview.filterIndex = -1;
+    preview.anchorY = null; preview.anchorX = null; preview.anchorArmed = false;
     showScrollPrompt(false);
     var myPass = ++passToken;                  // cancels any in-flight pass
     advanceLock = true;                        // hold advances while positioning
@@ -649,15 +934,12 @@
     if (gedHeader && (gedHeader === liftTarget || gedHeader.contains(liftTarget))) gedHeader.classList.add('gtour-above-scrim');
 
     clearWindow();
-    var PHONE = preview.width <= 600;
     try {
-      if (step.palette) {
-        // The command palette is a fixed overlay inside the preview; no scroll.
-      } else if (PHONE) {
-        var rr = el.getBoundingClientRect();
-        tourWin().scrollTo({ top: Math.max(0, tourWin().scrollY + rr.top - 96), behavior: reduce ? 'auto' : 'smooth' });
-      } else {
-        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      if (!step.palette) {
+        // Instantly centre the target before measuring. Smooth scrolling over
+        // thousands of pixels would be captured mid-flight and cause drift.
+        preview.anchorY = null; preview.anchorX = null; preview.anchorArmed = false;
+        keepTargetInView(el);
       }
     } catch (e) {}
 
@@ -665,6 +947,7 @@
       if (myPass !== passToken) return;        // a newer step took over — bail
       if (ending) return;                      // tour aborted/finished mid-scroll — don't re-reveal
       // Measure + place everything now that scrolling has stopped.
+      captureTargetAnchor(el);
       layoutStep(el, step);
       tour.classList.remove('gtour-staging');
       setProgress(stepIdx);
@@ -673,7 +956,14 @@
       setTimeout(function () { if (myPass === passToken) advanceLock = false; }, 300);
       // One more pass ~300ms after reveal to absorb any late layout shift.
       clearTimeout(revealReposTimer);
-      revealReposTimer = setTimeout(function () { if (myPass === passToken) layoutStep(el, step); }, 300);
+      revealReposTimer = setTimeout(function () {
+        if (myPass === passToken) {
+          layoutStep(el, step);
+          // The reveal animation is done. Re-arm the anchor on the first
+          // actual resize so it locks the target's current position.
+          preview.anchorArmed = false;
+        }
+      }, 300);
 
       if (reduce) {
         spot.classList.add('lock'); arrow.classList.add('draw');
@@ -812,7 +1102,37 @@
   function stepDuration(idx) {
     var body = (STEPS[idx] && STEPS[idx].body || '').trim();
     var words = body ? body.split(/\s+/).length : 0;
-    return Math.max(4000, Math.round(words / 4) * 1000);
+    var ms = Math.max(4000, Math.round(words / 4) * 1000);
+    // The automated filter demo needs five 1-second beats plus a beat to read.
+    if (STEPS[idx] && STEPS[idx].filterCycle) ms = Math.max(ms, 6500);
+    return ms;
+  }
+  function stopFilterDemo(reset) {
+    if (preview.filterTimer) { clearInterval(preview.filterTimer); preview.filterTimer = null; }
+    if (reset && preview.doc) {
+      var all = q('#moreWorkFilters .filter-btn[data-filter="all"]');
+      if (all && all.getAttribute('aria-selected') !== 'true') all.click();
+    }
+    preview.filterIndex = 0;
+  }
+  function startFilterDemo(step) {
+    stopFilterDemo(false);
+    if (!step || !step.filterCycle || !step.targets || !step.targets.length) return;
+    var first = q(step.targets[0]);
+    if (first) first.click();
+    preview.filterIndex = 0;
+    preview.filterTimer = setInterval(function () {
+      if (!tourActive() || STEPS[stepIdx] !== step) { stopFilterDemo(false); return; }
+      // Scroll/zoom takes priority: leave the current filter untouched.
+      if (preview.state === 'MORPHING' || preview.state === 'FROZEN' || preview.state === 'RESET_WIDTH') return;
+      if (preview.filterIndex >= step.targets.length - 1) {
+        clearInterval(preview.filterTimer); preview.filterTimer = null;
+        return;
+      }
+      preview.filterIndex++;
+      var btn = q(step.targets[preview.filterIndex]);
+      if (btn) btn.click();
+    }, 1000);
   }
   function startAuto() {
     clearTimeout(autoTimer);
@@ -822,9 +1142,12 @@
     }
     preview.state = 'AUTO_RUNNING';
     if (hovering) { dialPause(); return; }
+    if (preview.bookingOpen) { clearTimeout(autoTimer); dialPause(); return; }
     var ms = stepDuration(stepIdx);
     autoTimer = setTimeout(function () { nextStep(); }, ms);
     dialStart(ms);
+    var step = STEPS[stepIdx];
+    if (step && step.filterCycle) startFilterDemo(step);
   }
   if (tCard) {
     tCard.addEventListener('mouseenter', function () {
@@ -890,19 +1213,9 @@
     tour.classList.add('on'); tour.setAttribute('aria-hidden', 'false');
     if (tourScrim) { tourScrim.classList.add('on'); tourScrim.classList.add('gtour-preview-mode'); }
     startClock();
-    var bootDone = false, previewDone = false;
-    function maybeStart() { if (bootDone && previewDone) showStep(); }
-    createPreview(function () { previewDone = true; maybeStart(); });
-    // Boot sequence, then first step.
-    if (reduce) { bootDone = true; maybeStart(); return; }
-    var lines = ['INITIALIZING\u2026', 'CALIBRATING OPTICS', 'SYSTEMS ONLINE'];
-    var li = 0;
-    tBoot.classList.add('on'); tBootTxt.textContent = lines[0];
-    var bt = setInterval(function () {
-      li++;
-      if (li < lines.length) { tBootTxt.textContent = lines[li]; }
-      else { clearInterval(bt); tBoot.classList.remove('on'); bootDone = true; maybeStart(); }
-    }, 520);
+    if (tBoot) tBoot.classList.remove('on');
+    // No boot curtain: Step 1 is revealed as soon as the live preview loads.
+    createPreview(function () { showStep(); });
   }
   // Expose the walkthrough launcher so the Options "Walkthrough demo" bubble
   // and the top-centre "Experience walkthrough" card can start it directly.
@@ -936,6 +1249,20 @@
     tour.classList.remove('on', 'gtour-chrome-off', 'final-step'); tour.setAttribute('aria-hidden', 'true');
     if (tourScrim) tourScrim.classList.remove('gtour-preview-mode');
     closePreview();
+  }
+
+  // A case-study card is real navigation, not a tour interaction. Tear the
+  // walkthrough down silently and send the top-level page where the user
+  // intended to go instead of leaving the destination inside the preview.
+  function leaveTourForCaseStudy(href) {
+    if (!href || !isCaseStudyHref(href)) return;
+    if (ending) return;
+    ending = true;
+    clearTimers(); clearAbortTimers(); advanceLock = true;
+    clearFocus();
+    hideTourChrome();
+    hideTourShell();
+    try { window.top.location.href = href; } catch (e) { window.location.href = href; }
   }
 
   // Normal finish on the LAST step → centered MISSION COMPLETE panel with a
@@ -1053,11 +1380,14 @@
   document.addEventListener('keydown', function (e) {
     if (!tourActive()) return;
     var k = e.key;
-    if (k === 'Escape') { e.preventDefault(); endTour(); return; }
-    if (k === 'ArrowRight') { e.preventDefault(); clearTimeout(autoTimer); nextStep(); return; }
-    if (k === 'ArrowLeft') { e.preventDefault(); clearTimeout(autoTimer); prevStep(); return; }
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); endTour(); return; }
+    if (k === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); clearTimeout(autoTimer); nextStep(); return; }
+    if (k === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); clearTimeout(autoTimer); prevStep(); return; }
     if (k === ' ' || k === 'Spacebar') {
-      e.preventDefault();                          // stop the page from scrolling
+      e.preventDefault();
+      e.stopPropagation();                       // keep site.js's window scroller out of the tour
+      // If a dock button is focused let the browser's own activation run so
+      // we don't double-advance.
       var onDockBtn = document.activeElement && dockEl2 && dockEl2.contains(document.activeElement)
         && document.activeElement.tagName === 'BUTTON';
       if (onDockBtn) return;                        // let the focused button activate natively
@@ -1073,11 +1403,15 @@
       if (preview.state === 'AUTO_RUNNING') { preview.width = full; preview.targetWidth = full; applyPreviewWidth(); }
       else { preview.width = Math.min(preview.width, full); preview.targetWidth = Math.min(preview.targetWidth, full); applyPreviewWidth(); }
     }
+    var current = currentStepEl(STEPS[stepIdx]);
+    preview.anchorY = null; preview.anchorX = null; preview.anchorArmed = false;
+    keepTargetInView(current);
+    captureTargetAnchor(current);
     repositionCurrent();
   }, { passive: true });
   window.addEventListener('scroll', function () { if (tour.classList.contains('on') && !tour.classList.contains('gtour-staging') && !ending) repositionCurrent(); }, { passive: true });
   window.addEventListener('scrollend', function () { repositionCurrent(); }, { passive: true });
-  window.addEventListener('wheel', onPreviewWheel, { passive: false });
+  window.addEventListener('wheel', onPreviewWheel, { passive: false, capture: true });
   window.addEventListener('touchstart', onPreviewTouchStart, { passive: true });
   window.addEventListener('touchmove', onPreviewTouchMove, { passive: false });
   if (location.hash === '#tour' && !IS_PREVIEW) {

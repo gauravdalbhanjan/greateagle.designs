@@ -9,31 +9,32 @@
    The preview stage is a same-origin iframe, so these selectors are resolved
    against the live homepage document inside that iframe. */
   window.GED_STEP_OVERRIDES = [
-    { sel: '#cmdPaletteOpen', panelSel: '#cmdPalette', listSel: '#cmdList', palette: true, name: 'Search',
+    { sel: '#cmdPalette .cmd-search-row', panelSel: '#cmdPalette', listSel: '#cmdList', palette: true, name: 'Search',
       title: 'Search & command palette',
-      body: 'Open the command palette, then scroll to morph the live page from desktop to phone width. The palette stays open while the layout responds.',
-      hint: 'Scroll to morph. Click Next when you are ready.',
+      body: 'Open search. Scroll or use \u2212 / +.',
+      hint: '',
       readouts: [['ROUTES', '\u221E'], ['PREVIEW', 'LIVE']] },
     { sel: '#navThemeToggle', name: 'Theme',
       title: 'Light or dark mode',
-      body: "Switch the site's look to whatever is easier on your eyes. It remembers your choice.",
-      hint: 'Scroll to morph the live header.',
+      body: 'Switch theme. Scroll or use \u2212 / +.',
+      hint: '',
       readouts: [['LUMENS', '72%', 0.72], ['MODE', 'DUAL']] },
+    { sel: '.header-cta[data-open="booking"]', name: 'Book a call',
+      title: 'Book a call',
+      body: 'Preview the live booking flow.',
+      hint: '',
+      booking: true,
+      readouts: [['FLOW', 'LIVE'], ['TIME', '30 MIN']] },
     { sel: '#featuredGrid', name: 'Featured work',
-      title: 'Featured work, from desktop to phone',
-      body: 'Scroll to move through OPEX, SousChef Lite, Alexa and BMW while the real grid responds to the preview width.',
-      hint: 'Scroll to morph and move through the four cards.',
-      targets: [
-        '#featuredGrid .work-card[href="home/opex-allocation.html"]',
-        '#featuredGrid .work-card[href="home/sous-chef-device.html"]',
-        '#featuredGrid .work-card[href="home/alexa-virtual-assistant.html"]',
-        '#featuredGrid .work-card[href="home/bmw-workspace.html"]'
-      ],
+      title: 'Featured work',
+      body: 'Resize the live project grid.',
+      hint: '',
       readouts: [['PROJECTS', '04'], ['GRID', 'LIVE']] },
     { sel: '#moreWorkFilters', name: 'Work filters',
-      title: 'One grid, five live filters',
-      body: 'Keep scrolling to cycle All, Product & UX, Enterprise & FinTech, AI & Privacy, and Industrial & Spatial. Each tab is clicked in the live page.',
-      hint: 'Scroll to morph and cycle all five filters.',
+      title: 'Live work filters',
+      body: 'Watch all five tabs filter the grid.',
+      hint: '',
+      filterCycle: true,
       targets: [
         '#moreWorkFilters .filter-btn[data-filter="all"]',
         '#moreWorkFilters .filter-btn[data-filter="product"]',
@@ -41,18 +42,12 @@
         '#moreWorkFilters .filter-btn[data-filter="ai"]',
         '#moreWorkFilters .filter-btn[data-filter="spatial"]'
       ],
-      filterCycle: true,
-      chips2: ['All', 'Product & UX', 'Enterprise & FinTech', 'AI & Privacy', 'Industrial & Spatial'],
-      readouts: [['VIEWS', '05'], ['FILTER', 'LIVE']] },
-    { sel: '#moreWorkGrid', name: 'Case studies',
-      title: 'Deep-dive case studies',
-      body: 'Scroll to move between Executive Metrics and the FP&A Design System while the project grid responds to the narrower preview.',
-      hint: 'Scroll to morph and switch case studies.',
-      targets: [
-        '#moreWorkGrid .work-card[href="home/executive-metrics.html"]',
-        '#moreWorkGrid .work-card[href="home/design-system-comment-panel.html"]'
-      ],
-      readouts: [['FILES', '02'], ['ACCESS', 'GRANTED']] }
+      readouts: [['VIEWS', '05'], ['AUTO', '1s']] },
+    { sel: '#testimonials .section-title', name: 'Working with me',
+      title: 'What people say',
+      body: 'Read the testimonials, then finish.',
+      hint: '',
+      readouts: [['VOICES', '04'], ['STATUS', 'OPEN']] }
   ];
 
 
