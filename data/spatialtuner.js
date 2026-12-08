@@ -44,8 +44,8 @@ window.CASE_STUDY = {
     {
       nav: "Try it",
       label: "Try it",
-      heading: "Test the real parts.",
-      text: "The demo uses only what a browser can really do: the camera, its light level and flashlight, face detection on the device, the phone\u2019s direction sensor, vibration and voice. Start opens it full screen and asks for permissions first.",
+      heading: "Point, listen, reach.",
+      text: "The demo uses only what a browser can really do: the camera, its light level and flashlight, object recognition on the device, the phone\u2019s turning sensor, vibration and voice. Start opens it full screen; the first visit asks for permissions, later visits start straight away.",
       blocks: [
         {
           type: "demo", wide: true, id: "spatialtuner",
@@ -55,9 +55,10 @@ window.CASE_STUDY = {
         {
           type: "foot",
           lines: [
-            "No distances: browsers can\u2019t measure depth, so the prototype doesn\u2019t show any. The direction tone follows the phone\u2019s real gyroscope.",
+            "No measured distance: a browser can\u2019t read depth. \u201CCloser\u201D is estimated from how much of the picture an object fills, counted 25% bigger as a safety margin, and the screen says \u201CEstimated from size\u201D.",
+            "What it recognises: about 80 everyday things from the COCO set, such as cups, bottles, books, chairs, phones and people. It can\u2019t recognise door handles, knobs or keys; that would need a custom-trained model.",
             "If something isn\u2019t allowed or isn\u2019t supported, the demo says so once, with the reason, and shows it as Not available. Nothing is imitated.",
-            "Camera frames and speech stay on this device. Face detection (MediaPipe) is served from this site and loads only for a front or unlabelled camera."
+            "Camera frames and speech stay on this device. Recognition (MediaPipe) is served from this site and loads only when the camera starts."
           ]
         }
       ]
@@ -135,27 +136,36 @@ window.CASE_STUDY = {
         {
           type: "rows", title: "Sonic icons and haptic patterns",
           items: [
-            { k: "Clear path", v: "A two-partial harmonic ping when the forward sweep finds nothing in range." },
-            { k: "Approaching", v: "A soft low-pass thud as an object crosses 1.5 m and again at 0.8 m." },
-            { k: "Edge lock", v: "Double tick, vibrate [20, 40, 20], as the sweep crosses onto an object\u2019s edge." },
-            { k: "Proximity", v: "Pulses tighten from every 700 ms at 1.5 m to every 120 ms at 0.3 m, scaled by the haptic level." },
-            { k: "Critical hazard", v: "Vibrate [120, 60, 120, 60, 250] with the static burst. Reserved for drop-offs under 0.6 m and moving obstacles." }
+            { k: "Centred", v: "Silence. Nothing plays and nothing buzzes while the phone points at the target." },
+            { k: "Off-centre", v: "The tuning tone drifts and pans toward the target, and short buzzes repeat. Both get stronger and faster the further off you are." },
+            { k: "Getting closer", v: "Two rising notes and a short buzz each time an object steps closer: far, getting near, within reach, very close." },
+            { k: "Sweep complete", v: "A double pulse, vibrate [20, 40, 20]. It means one thing only: the sweep is done and you can move on." },
+            { k: "Warning", v: "Vibrate [120, 60, 120, 60, 250] with a warning tone. In the prototype it fires when a front camera sees your face." }
+          ]
+        },
+        {
+          type: "rows", title: "Room view and within reach: chosen automatically",
+          items: [
+            { k: "Room view", v: "The default. \u201CCentred\u201D means facing the direction the phone pointed when the demo started, so there\u2019s nothing to set up." },
+            { k: "Within reach", v: "When a recognised object fills about a quarter of the picture, the target becomes that object, and \u201Ccentred\u201D means it sits in the middle of the view." },
+            { k: "Closer than it looks", v: "Lenses make things look farther away than they are, so every object counts 25% bigger than it appears. The demo errs toward \u201Ccloser\u201D." },
+            { k: "Estimated, not measured", v: "Closeness comes from size on screen. A big object far away and a small one close by can look the same; real depth needs LiDAR or a native depth model." }
           ]
         },
         {
           type: "steps",
           items: [
-            { title: "Audio band", text: "Turn the dial to a comfortable carrier pitch and set the static floor heard when nothing is in range." },
-            { title: "Haptics", text: "Pick Low, Balanced or High, and test each pattern. Browsers that block vibration show it on a motor visualiser." },
-            { title: "Search cone", text: "Choose Room Sweep (3 m) for walking or Systematic Spiral Reach (0.8 m) for finding objects by hand." },
-            { title: "Saved", text: "The profile is kept on the device (localStorage), so calibration happens once, not every session." }
+            { title: "Tap Sweep", text: "Start a sweep from the control strip, or say \u201Csweep\u201D." },
+            { title: "Turn a quarter circle", text: "Turn the phone slowly through 90\u00B0. The turning sensor measures the arc." },
+            { title: "Frames checked", text: "Recognition runs on the camera frames along the way and notes what it sees." },
+            { title: "Double pulse", text: "[20, 40, 20] and \u201CSweep complete\u201D, with a short list of what was seen. No turning sensor: the demo says so once." }
           ]
         },
         {
           type: "foot",
           lines: [
             "Design intent vs prototype: the radio-filtered hazard voice needs a native build. Browsers can\u2019t route spoken voice through Web Audio, so the prototype plays a plain warning tone and an unfiltered spoken warning.",
-            "The distance mapping above is the design. The browser prototype can\u2019t measure distance, so its tone follows the phone\u2019s real direction instead."
+            "The metre-based distance mapping above is the design. The browser prototype estimates closeness from size instead, and says so."
           ]
         }
       ]
@@ -173,7 +183,7 @@ window.CASE_STUDY = {
           corner: "Criterion",
           columns: [
             { name: "LiDAR / ToF", sub: "iPhone and iPad Pro" },
-            { name: "Rear RGB + torch", sub: "with VIO or monocular depth" },
+            { name: "Back camera + flashlight", sub: "depth estimated by software" },
             { name: "Front TrueDepth IR", sub: "fallback" }
           ],
           rows: [
@@ -199,7 +209,7 @@ window.CASE_STUDY = {
               "Fallback: close range, after the orientation gate." ] }
           ],
           notes: [
-            "Design rules that follow: the torch turns on only when measured scene luminance drops below a threshold, with hysteresis so it doesn\u2019t flicker. Processing drops from 30 fps to 12 fps while the phone is stationary (design target).",
+            "Battery rules that follow, both running in the prototype: the flashlight turns on only when the camera picture is measured as dark, with a gap between the on and off levels so it doesn\u2019t flicker; and the camera is checked 12 times a second instead of 30 while the phone is held still.",
             "Values tagged Estimate are engineering estimates and design targets, not lab measurements."
           ]
         },
@@ -245,23 +255,23 @@ window.CASE_STUDY = {
             { id: "S5", name: "No camera", kind: "safe", desc: "Permission denied or no camera. Guidance is off, and the reason is said once." }
           ],
           transitions: [
-            { from: "S1", to: "S2", when: "luminance stays below the threshold for 0.5 s and the phone has a torch" },
-            { from: "S1", to: "S3", when: "the rear camera fails, or it stays dark with no torch for 2 s, or the user says \u201Cswitch camera\u201D" },
+            { from: "S1", to: "S2", when: "the picture stays dark for half a second and the phone has a flashlight" },
+            { from: "S1", to: "S3", when: "the back camera fails, or it stays dark with no flashlight for 2 s, or the user says \u201Cswitch camera\u201D" },
             { from: "S1", to: "S5", when: "camera permission is denied or no camera exists" },
-            { from: "S2", to: "S1", when: "luminance rises above the upper threshold for 2 s (hysteresis)" },
-            { from: "S2", to: "S3", when: "the torch can\u2019t be switched on" },
-            { from: "S3", to: "S4", when: "no face is in frame and yaw is within 25\u00B0 of the travel direction" },
-            { from: "S4", to: "S3", when: "a face appears or yaw drifts past 25\u00B0" },
+            { from: "S2", to: "S1", when: "it stays bright for 2 s (a gap between the on and off levels stops flicker)" },
+            { from: "S2", to: "S3", when: "the flashlight can\u2019t be switched on" },
+            { from: "S3", to: "S4", when: "no face is in the picture and the phone points within 25\u00B0 of the way you\u2019re going" },
+            { from: "S4", to: "S3", when: "a face appears or the phone turns more than 25\u00B0 away" },
             { from: "S4", to: "S1", when: "the user says \u201Cswitch camera\u201D and the rear camera works" }
           ]
         },
         { type: "subhead", label: "The front-camera orientation dilemma", text: "A front camera held naturally points at the user\u2019s face, not the path." },
-        { type: "text", text: "Flipping to the front sensor keeps someone moving in the dark, but a phone held at chest height points the front camera back at its owner. Forward guidance from that view would describe the user, not the hallway. The gate combines on-device face detection with a gyroscope yaw anchor, and speaks a correction until both checks pass." },
+        { type: "text", text: "Flipping to the front sensor keeps someone moving in the dark, but a phone held at chest height points the front camera back at its owner. Forward guidance from that view would describe the user, not the hallway. The gate combines on-device face detection with the phone\u2019s turning sensor, and speaks a correction until both checks pass." },
         {
           type: "rows", title: "Orientation gate: what it hears",
           items: [
             { k: "Face or upper body in frame", v: "\u201CFront camera active\u2014pointing at your face. Turn the screen away from you toward your path.\u201D" },
-            { k: "Yaw more than 25\u00B0 off", v: "\u201CFront camera active\u2014angled left. Rotate slightly right to face your path.\u201D (or the reverse)" },
+            { k: "Turned more than 25\u00B0 away", v: "\u201CFront camera active\u2014angled left. Rotate slightly right to face your path.\u201D (or the reverse)" },
             { k: "Aligned", v: "\u201CFront camera active\u2014facing forward. Close-range mode only, within one meter.\u201D" }
           ]
         }
@@ -311,7 +321,8 @@ window.CASE_STUDY = {
           next: [
             "Test with blind and low-vision participants, starting with calibration and the 0.6 m hazard threshold.",
             "Move the dial and the haptic motor to a wrist- or cane-mounted BLE controller, so the phone can stay in a pocket.",
-            "Replace the simulated depth with LiDAR where present and on-device monocular depth elsewhere, then measure the real power and thermal cost.",
+            "Replace size-based closeness with real depth: LiDAR where present and an on-device depth model elsewhere, then measure the real power and thermal cost.",
+            "Train a custom recogniser for door handles, knobs and keys, which the everyday-objects model can\u2019t see.",
             "Build natively, so the hazard voice itself can be band-pass filtered."
           ],
           nextSheet: { label: "OPEX Allocation Tool Redesign", href: "opex-allocation.html" }

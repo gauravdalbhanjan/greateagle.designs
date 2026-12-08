@@ -7,6 +7,10 @@ Files
 - wasm/vision_wasm_internal.js|wasm  from the npm package, unchanged
 - blaze_face_short_range.tflite      Face Detector model, downloaded once from
   storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/
+- efficientdet_lite0.tflite          Object Detector model (COCO, 80 everyday object types, int8, 4.4 MB),
+  downloaded once from storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/
+  Recognises things like cups, books, bottles, chairs and people. It does NOT recognise door handles,
+  knobs or keys; that would need a custom-trained model.
 
 Patch (usage telemetry disabled)
 The bundle creates a usage logger for every task that POSTs to
