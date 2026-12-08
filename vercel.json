@@ -2,8 +2,8 @@
   "version": 2,
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
-    { "source": "/", "has": [{ "type": "host", "value": "spatialtuner.greateagledesigns.com" }], "destination": "/home/spatialtuner" }
+  "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "spatialtuner.greateagledesigns.com" }], "destination": "/home/spatialtuner", "permanent": false }
   ],
   "headers": [
     {
