@@ -47,7 +47,7 @@
   var DEFAULTS = { carrier: 330, staticFloor: 0.35, volume: 0.7, buzz: 60, cues: { sweep: true, closer: true, off: true, warning: true }, alerts: 'important', speak: true };
   var CUES = /** @type {Record<CueId, {name:string, pattern:number[], live:string}>} */ ({
     sweep:   { name: 'Sweep complete', pattern: [20, 40, 20],              live: 'Only when a 90\u00B0 sweep is done. Used for nothing else.' },
-    closer:  { name: 'Getting closer', pattern: [30, 120, 30],            live: 'Each time an object looks closer (estimated from size).' },
+    closer:  { name: 'New / closer',   pattern: [30, 120, 30],            live: 'When a new object is found, and each time it looks closer (estimated from size).' },
     off:     { name: 'Off-centre',     pattern: [40, 300, 40, 300, 40],   live: 'Repeats while off-centre: stronger the further off. Silent when centred.' },
     warning: { name: 'Warning',        pattern: [120, 60, 120, 60, 250],  live: 'When a front camera sees your face.' }
   });
@@ -352,7 +352,10 @@
     var sweep = null;
 
     /* behaviour state */
-    var mode = 'room', level = -1, lastTargetLabel = '', lastOffPulse = 0, lastFaceGate = /** @type {boolean|null} */ (null), lastDark = /** @type {boolean|null} */ (null);
+    var mode = 'room', level = -1, lastOffPulse = 0, buzzBusyUntil = 0, lastFaceGate = /** @type {boolean|null} */ (null), lastDark = /** @type {boolean|null} */ (null);
+    /* announcements: a new object is read at once (interrupting), after it has been steady for a moment */
+    var announced = '', candidate = '', candidateSince = 0, lastSeenAt = 0;
+    var STEADY_MS = 250, FORGET_MS = 1500;
 
     /* voice */
     var SR = /** @type {any} */ (window).SpeechRecognition || /** @type {any} */ (window).webkitSpeechRecognition;
@@ -383,19 +386,24 @@
       toast.textContent = text; toast.hidden = false; toast.className = 'st-toast st-toast--' + (kind || 'info');
       clearTimeout(toastTimer); toastTimer = window.setTimeout(function () { toast.hidden = true; }, kind === 'warn' || kind === 'alert' ? 6000 : 3500);
     }
-    /** @param {string} text @param {'info'|'warn'|'alert'} [kind] */
-    function say(text, kind) {
+    /** @param {string} text @param {'info'|'warn'|'alert'} [kind] @param {boolean} [interrupt] cut off whatever is being said and speak this now */
+    function say(text, kind, interrupt) {
       caption(text, kind);
       if (!profile.speak || !('speechSynthesis' in window)) return;
-      if (kind === 'alert') { queue = []; window.speechSynthesis.cancel(); speaking = false; }
+      if (kind === 'alert' || interrupt) {
+        queue = []; speechGen++;                     // stale utterances' end events are ignored
+        window.speechSynthesis.cancel(); speaking = false;
+      }
       if (queue.indexOf(text) < 0) queue.push(text);
       if (!speaking) nextSpeech();
     }
+    var speechGen = 0;
     function nextSpeech() {
       var text = queue.shift(); if (!text || !alive || !active) return;
-      var u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.lang = 'en-US';
-      u.onstart = function () { speaking = true; if (audio) audio.duck(true); };
-      u.onend = u.onerror = function () { speaking = false; if (audio) audio.duck(false); setTimeout(nextSpeech, 120); };
+      var gen = speechGen;
+      var u = new SpeechSynthesisUtterance(text); u.rate = 1.15; u.lang = 'en-US';
+      u.onstart = function () { if (gen === speechGen) { speaking = true; if (audio) audio.duck(true); } };
+      u.onend = u.onerror = function () { if (gen !== speechGen) return; speaking = false; if (audio) audio.duck(false); setTimeout(nextSpeech, 60); };
       speaking = true;
       window.speechSynthesis.speak(u);
     }
@@ -430,6 +438,8 @@
       if (audio) audio.cue(id, k);
       var vibrated = false;
       if (canVibrate) { try { vibrated = navigator.vibrate(scaled); } catch (e) { vibrated = false; } }
+      // a new vibrate() call cancels the running one, so the off-centre pulses wait until this cue has finished
+      if (vibrated) buzzBusyUntil = performance.now() + scaled.reduce(function (a, b) { return a + b; }, 0) + 80;
       if (force) {
         $('[data-hap-status]').textContent = vibrated
           ? 'Vibrating: ' + CUES[id].name + (id === 'sweep' ? '' : ' at ' + profile.buzz + '%') + ' [' + scaled.join(', ') + ' ms]'
@@ -713,7 +723,7 @@
       if (procTimer) { clearTimeout(procTimer); procTimer = 0; }
       if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
       video.srcObject = null; torchOn = false; torchCapable = false; faceSeen = false; lumaAvg = -1; facing = '';
-      objects = []; target = null; level = -1; lastFaceGate = null; lastDark = null;
+      objects = []; target = null; level = -1; lastFaceGate = null; lastDark = null; announced = ''; candidate = '';
     }
     /** @param {boolean} on @param {boolean} [byUser] */
     function setTorch(on, byUser) {
@@ -724,6 +734,18 @@
         setCap('torch', on ? 'on' : 'off', on ? 'On.' : 'Off.', 'ON');
         say(on ? (byUser ? 'Flashlight on.' : 'It\u2019s dark. Flashlight on.') : (byUser ? 'Flashlight off.' : 'Bright again. Flashlight off.'));
       }).catch(function () { torchCapable = false; setCap('torch', 'unavailable', 'The phone refused to switch the flashlight.'); });
+    }
+
+    /** true only when WebGL2 runs on a hardware graphics chip (not SwiftShader / llvmpipe software rendering) */
+    function hardwareGpu() {
+      try {
+        var gl = /** @type {WebGL2RenderingContext|null} */ (document.createElement('canvas').getContext('webgl2'));
+        if (!gl) return false;
+        var ext = gl.getExtension('WEBGL_debug_renderer_info');
+        var r = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+        var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+        return !/swiftshader|llvmpipe|software|basic render/i.test(r);
+      } catch (e) { return false; }
     }
 
     /* ── on-device detection (self-hosted MediaPipe; loads when the camera starts) ── */
@@ -737,7 +759,10 @@
       if (objState === 'off') {
         objState = 'loading'; setCap('objects', 'pending');
         loadVision().then(function (v) {
-          return v.lib.ObjectDetector.createFromOptions(v.files, { baseOptions: { modelAssetPath: BASE + 'vendor/mediapipe/efficientdet_lite0.tflite', delegate: 'CPU' }, runningMode: 'VIDEO', scoreThreshold: 0.45, maxResults: 5 });
+          /** @param {string} delegate */
+          function make(delegate) { return v.lib.ObjectDetector.createFromOptions(v.files, { baseOptions: { modelAssetPath: BASE + 'vendor/mediapipe/efficientdet_lite0.tflite', delegate: delegate }, runningMode: 'VIDEO', scoreThreshold: 0.45, maxResults: 5 }); }
+          // A real graphics chip runs recognition faster. A software one (no hardware graphics) would freeze the page, so use the CPU then.
+          return hardwareGpu() ? make('GPU').catch(function () { return make('CPU'); }) : make('CPU');
         }).then(/** @param {any} d */ function (d) {
           if (!alive || !active) { try { d.close(); } catch (e) { /* ignore */ } objState = 'off'; return; }
           objDet = d; objState = 'ready'; setCap('objects', 'on', RECOG, 'ON');
@@ -863,19 +888,29 @@
       objects.forEach(function (o) { var s = share(o); if (s > bs) { bs = s; best = o; } });
       target = best;
       var newMode = mode === 'reach' ? (bs >= REACH_OUT ? 'reach' : 'room') : (bs >= REACH_IN ? 'reach' : 'room');
-      if (newMode !== mode) {
-        mode = newMode;
-        say(mode === 'reach' && target ? cap1(target.label) + ' within reach, ' + sideWords(deviationFor(target)) + '. Estimated from size.' : 'Back to room view.');
-      }
-      // closeness steps (estimated from size): one "getting closer" cue per step up
+      var modeChanged = newMode !== mode;
+      mode = newMode;
       var lv = target ? levelOf(bs) : -1;
-      if (target && target.label !== lastTargetLabel) { level = -1; lastTargetLabel = target.label; if (profile.alerts === 'details') say(cap1(target.label) + ', ' + LEVELS[lv].toLowerCase() + ', ' + sideWords(deviationFor(target)) + '.'); }
-      if (lv > level && level >= 0) cue('closer');
-      level = lv;
+      // new object: once it has been steady for a moment, buzz and read it at once, cutting off older speech
+      var label = target ? target.label : '';
+      if (label) lastSeenAt = now;
+      if (label !== candidate) { candidate = label; candidateSince = now; }
+      if (label && label !== announced && now - candidateSince >= STEADY_MS) {
+        announced = label; level = lv;
+        cue('closer');
+        say(cap1(label) + '. ' + LEVELS[lv] + ', ' + sideWords(deviationFor(/** @type {Obj} */ (target))) + '.', 'info', true);
+      } else if (!label && announced && now - lastSeenAt > FORGET_MS) {
+        announced = '';                               // gone for a while: read again if it comes back
+      } else if (label && label === announced) {
+        // same object: one "getting closer" cue per step up; reaching it is said at once
+        if (lv > level) { cue('closer'); if (lv >= 2 && level < 2) say(cap1(label) + ' within reach, ' + sideWords(deviationFor(/** @type {Obj} */ (target))) + '.', 'info', true); }
+        level = lv;
+      }
+      if (modeChanged && mode === 'room' && !label) say('Back to room view.', 'info', true);
       // centring: silent when centred; tone + vibration grow with the angle
       var dev = sweep && mode === 'room' ? null : deviation();   // a sweep turns away on purpose: no off-centre cues then
       if (audio) { if (dev == null || aligned(dev)) audio.silence(); else audio.offCentre(dev, profile.staticFloor); }
-      if (dev != null && !aligned(dev) && canVibrate && profile.cues.off) {
+      if (dev != null && !aligned(dev) && canVibrate && profile.cues.off && now >= buzzBusyUntil) {
         var a = Math.abs(dev), interval = lerp(1100, 260, a);
         if (now - lastOffPulse > interval) { lastOffPulse = now; try { navigator.vibrate(Math.round(lerp(12, 60, a) * lerp(0.5, 1.6, profile.buzz / 100))); } catch (e) { /* blocked */ } }
       }
