@@ -235,6 +235,63 @@ main > section { max-width: none; width: 100%; margin-left: 0; margin-right: 0; 
 
 
 /* ═══════════════════════════════════════════════════════════════
+   LIVE PRODUCT
+   ═══════════════════════════════════════════════════════════════ */
+
+.live-product { padding-top: 0; padding-bottom: 64px; }
+.live-product-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--accent-dim), transparent 52%), var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+.live-product-copy { padding: clamp(18px, 4vw, 52px); }
+.live-product-copy h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.15rem, 3vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+.live-product-copy p {
+  max-width: 540px;
+  margin: 0 0 clamp(16px, 2vw, 28px);
+  color: var(--text-secondary);
+  font-size: clamp(12px, 1.3vw, 16px);
+  line-height: 1.55;
+}
+.live-product-copy .hero-actions { margin-bottom: 0; }
+.live-product-media {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.live-product-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.live-product-media:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+@media (max-width: 600px) {
+  .live-product { padding-bottom: 36px; }
+  .live-product-copy { padding: 16px 14px; }
+  .live-product-copy .section-eyebrow { margin-bottom: 8px; font-size: 10px; }
+  .live-product-copy h2 { margin-bottom: 10px; font-size: clamp(1rem, 4.6vw, 1.3rem); line-height: 1.2; }
+  .live-product-copy p { margin-bottom: 14px; font-size: 12px; line-height: 1.45; }
+  .live-product-copy .hero-actions { gap: 8px; }
+  .live-product-copy .btn { padding: 8px 10px; font-size: 12px; }
+  .live-product-media { display: flex; align-items: center; }
+  .live-product-media img { height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
    WORK CARDS (shared by featured + more)
    ═══════════════════════════════════════════════════════════════ */
 
@@ -772,8 +829,8 @@ main > section { max-width: none; width: 100%; margin-left: 0; margin-right: 0; 
 .work-card-status { flex-shrink: 0; white-space: nowrap; text-transform: uppercase; line-height: 1.4; }
 
 
-/* More work on phones: two compact cards per row */
-@media (max-width: 600px) {
+/* More work in narrow windows: compact vertical cards above the horizontal-card breakpoint */
+@media (max-width: 768px) {
   #moreWorkGrid .work-card-body { padding: 12px 12px 14px !important; gap: 6px; }
   #moreWorkGrid .work-card-title { font-size: 0.95rem; line-height: 1.25; }
   #moreWorkGrid .work-card-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.4; }
@@ -791,8 +848,9 @@ main > section { max-width: none; width: 100%; margin-left: 0; margin-right: 0; 
 .work-card-gif.is-on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .work-card-gif { display: none; } }
 
-/* More work on phones: one column of wide mini cards (image left, text right) */
-@media (max-width: 600px) {
+/* More work in narrow windows: one column of wide mini cards (image left, text right).
+   This is viewport-based, so it also applies to a desktop browser resized small. */
+@media (max-width: 768px) {
   #moreWorkGrid.more-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
   #moreWorkGrid .work-card { display: grid !important; grid-template-columns: 38% minmax(0, 1fr); align-items: stretch; min-height: 0; }
   #moreWorkGrid .work-card-media { aspect-ratio: auto !important; height: 100%; min-height: 112px; }

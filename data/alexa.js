@@ -45,7 +45,7 @@
           team: "Amazon Quick is an enterprise product within the Alexa ecosystem.",
           status: "CONCEPT \u00B7 personal project, not an Amazon product"
         },
-        stat: { variant: "plain", value: "3.1B", label: "people covered by a network but not online (GSMA, 2024)" }
+        stat: { variant: "plain", value: "3.1B", label: "people offline \u00b7 potential reach (GSMA, 2024)" }
       },
 
       /* ── SHEET 02 · Not coverage, but access ────────────────────────── */
@@ -473,7 +473,7 @@
             items: [
               { k: "Channel", v: "The call is the channel. Apps are the business. A catalog of SaaS apps, built from Amazon\u2019s startup-cluster tools (Amazon Quick is one example), earns through subscription and revenue share." },
               { k: "Physical tier", v: "Sponsored. The real return is reach, accent and language data, and discovery of what services these users need." },
-              { k: "Opportunity: reach", v: "The next billion, by voice. Serve the 3.1B the internet skips through the simplest tech they already own." },
+              { k: "Opportunity: reach", v: "Potential reach: the next billion, by voice. Serve the 3.1B people offline through the simplest tech they already own." },
               { k: "Opportunity: revenue", v: "A storefront for SaaS. Turn internal startup-cluster tools into services people find, use and pay for by voice." },
               { k: "Pricing, US", v: "Physical ~$0.14 per user / month (modelled cost). Digital $19.99 / month, standalone Alexa Plus. Spatial and SaaS $10\u2013$50 per seat / month." },
               { k: "Pricing, India", v: "Physical sponsored, grant-funded, no direct user cost. Digital \u20B91,499 / year (no standalone Alexa Plus; Prime includes digital content). Spatial and SaaS \u20B9200\u2013\u20B91,000+ per seat / month (rough, localised)." },

@@ -37,8 +37,8 @@ window.CASE_STUDY = {
         role: "Industrial Design UX Intern, the sole industrial designer",
         team: "20-person cross-disciplinary studio: interactive design, graphic design, UX, industrial design",
         dates: "Jan 2024 \u2013 Apr 2024",
-        tools: "Being delivered \u00B7 built by BMW from our BOM \u00B7 under NDA",
-        status: "UNDER CONSTRUCTION",
+        tools: "Design delivered \u00B7 physical build by BMW \u00B7 under NDA",
+        status: "Design delivered \u00B7 Physical workspace under construction by BMW.",
         site: "One floor of the BMW IT Research Center (ITRC), Greenville, SC",
         nda: "Budget \u00B7 floor area \u00B7 tier budgets, contract levels and features \u00B7 construction completion date"
       },
@@ -336,15 +336,15 @@ window.CASE_STUDY = {
     {
       nav: "Outcome",
       label: "Outcome + reflection",
-      heading: "Designed by us, built by BMW.",
-      text: "BMW loved the concept, chose the top-tier direction, and is building it at its own expense from the BOM and logistics plan we delivered.",
+      heading: "Designed by us, being built by BMW.",
+      text: "BMW loved the concept, chose the top-tier direction, and is constructing the physical workspace at its own expense from the BOM and logistics plan we delivered.",
       blocks: [
         { type: "deliverables", title: "What we delivered", items: ["Final design", "BOM", "Logistics plan", "Prototype", "Physical models"] },
         {
           type: "results", wide: true,
           items: [
             { segment: "Selected", line: "Top-tier concept, with elements of the other two folded in" },
-            { segment: "Built by the client", line: "BMW is funding and building the design" },
+            { segment: "Physical build", line: "BMW is constructing the physical workspace from our delivered design, BOM and logistics plan" },
             { segment: "Handover", line: "BOM and logistics plan delivered" }
           ]
         },

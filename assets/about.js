@@ -1,11 +1,8 @@
-/* GREAT EAGLE DESIGNS - About page: candidate assessment + "Beyond the Resume" photos */
+/* GREAT EAGLE DESIGNS - About page: capabilities + "Beyond the Resume" photos */
 (function () {
   'use strict';
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ─── Candidate assessment ─────────────────────────────────── */
-  function yearsSince(iso) { return (new Date() - new Date(iso + 'T00:00:00')) / (365.25 * 24 * 3600 * 1000); }
-  function strengthPct(y) { return Math.max(18, Math.min(100, Math.round((y / 21) * 100))); }
+  /* ─── Capabilities and project evidence ──────────────────────── */
   function durationFrom(iso) {
     var s = new Date(iso + 'T00:00:00'), n = new Date();
     var y = n.getFullYear() - s.getFullYear(), m = n.getMonth() - s.getMonth(), d = n.getDate() - s.getDate();
@@ -19,19 +16,11 @@
   var rows = document.getElementById('assessRows');
   if (rows && window.GED_SKILLS) {
     rows.innerHTML = window.GED_SKILLS.map(function (s) {
-      var pct = strengthPct(yearsSince(s.since));
       return '<div class="ab-row" role="row">' +
         '<span class="ab-dur" role="cell">' + durationFrom(s.since) + '</span>' +
         '<span class="ab-skill" role="cell">' + esc(s.name) + '</span>' +
-        '<span class="ab-bar" role="cell" aria-label="Strength ' + pct + ' percent"><i data-w="' + pct + '"></i></span></div>';
+        '<span class="ab-evidence" role="cell"><a href="' + esc(s.evidenceHref) + '">' + esc(s.evidence) + '</a></span></div>';
     }).join('');
-    var bars = rows.querySelectorAll('.ab-bar i');
-    function fill() { bars.forEach(function (b) { b.style.width = b.getAttribute('data-w') + '%'; }); }
-    if (reduce || !('IntersectionObserver' in window)) fill();
-    else {
-      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { fill(); io.disconnect(); } }, { threshold: 0.2 });
-      io.observe(rows);
-    }
   }
 
   /* ─── Beyond the Resume: photo viewer ──────────────────────── */

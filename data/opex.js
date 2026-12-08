@@ -37,7 +37,7 @@ window.CASE_STUDY = {
       type: "titleBlock",
       nav: "Title block",
       label: "Title block",
-      headline: "Nine hours of copy-paste, turned into 33 minutes.",
+      headline: "9.7 hours \u2192 about 33 minutes per change request.",
       cells: {
         project: "OPEX Allocation Tool Redesign",
         client: "Amazon",
@@ -50,7 +50,7 @@ window.CASE_STUDY = {
       stat: {
         from: { value: "9.7", unit: "hrs", amount: 582 },   // 9.7 hours = 582 minutes, so the lines are to scale
         to:   { value: "33",  unit: "min", amount: 33 },
-        caption: "94% less review time"
+        caption: "about 94% less time, estimated"
       },
       hero: {
         id: "1",
@@ -75,20 +75,20 @@ window.CASE_STUDY = {
     {
       nav: "Feel it",
       label: "Feel it",
-      heading: "One number at a time, thirty seconds each",
+      heading: "One number at a time, thirty-five seconds each",
       blocks: [
         {
           type: "reenactment", wide: true,
           flow: {
             ids: "1234;4567;42664;6246;24;246246;2462;246246;34757;46764;657;35634;3462;24624;2353;24362347;347;457;457;347;347;46745;747;574577;5578;576456;35652;2424242;42423;46335;4657;35;6346;3555321;5421;51245;5412;54124;5412;1524;542;524;1254;1245;5421;5421;541;1524;5124;1542;12;512;1245;46;2462462;624624;24624;246246;",
             targetId: "42664",
-            latencySeconds: 30,
+            latencySeconds: 35,
             retrievalsPerCycle: 1000,
             tabs: 4,
             beats: [
               { key: "list",   caption: "It starts as a wall of 4-digit CostPool IDs. Each one has to be looked up individually." },
               { key: "copy",   caption: "Copy one ID\u2026 then paste it into the legacy query studio." },
-              { key: "search", caption: "Run the search \u2014 and wait. Each retrieval takes about 30 seconds of latency." },
+              { key: "search", caption: "Run the search \u2014 and wait. Each retrieval takes about 35 seconds of latency." },
               { key: "tabs",   caption: "To keep pace, managers run several tabs at once, each mid-search." },
               { key: "load",   caption: "Then drill down and eyeball the result by hand \u2014 \u00d71,000 retrievals a cycle. That\u2019s the cognitive load." }
             ]
@@ -99,9 +99,9 @@ window.CASE_STUDY = {
           items: [
             { value: "1,000", label: "Retrievals per cycle" },
             { times: "\u00d7" },
-            { value: "~30 s", label: "Each" }
+            { value: "~35 s", label: "Each" }
           ],
-          footnote: "A conservative baseline: requests range from 1,000 to 1,000,000 cost pools."
+          footnote: "9.7 hours \u2192 about 33 minutes per change request (about 94% less time, estimated). Per person. Before: about 1,000 IDs \u00d7 35 seconds of manual lookup. After: the new workflow eliminates manual lookup. 33 minutes is a conservative estimate for pulling and processing the data, based on observing one user across 4 sessions and confirmed with engineers."
         }
       ]
     },
@@ -272,7 +272,7 @@ window.CASE_STUDY = {
         {
           type: "results", wide: true,
           items: [
-            { segment: "User",     stat: "94% faster",   line: "Less review time per cycle, and less decision fatigue." },
+            { segment: "User",     stat: "94% \u2191",   line: "9.7 hours \u2192 about 33 minutes per change request." },
             { segment: "Business", stat: "Higher volume", line: "Same headcount, higher volume, fewer misallocations." },
             { segment: "Org",      stat: "Audit-ready",   line: "Built-in compliance guardrail through exclusion visibility, with Vendor and Owner on every line. Audit-ready by default." }
           ]

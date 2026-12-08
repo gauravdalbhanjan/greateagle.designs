@@ -37,8 +37,8 @@
   var NOW = [
     ['SousChef Lite', 'A private, pantry-first cooking app. No sign-up, nothing on a server.', 'LIVE', 'https://souschef-hvj5.vercel.app/', 'Open app'],
     ['SousChef product line', 'Two automated kiosk concepts, a countertop device and the app, under one brand.', 'CONCEPT', BASE + 'home/souschef-brand.html', 'Read'],
-    ['Alexa for the 3.1B offline', 'One assistant in three tiers: a plain call, a screen, then the room.', 'CONCEPT', BASE + 'home/alexa-virtual-assistant.html', 'Read'],
-    ['BMW IT Research Center', 'Designed by us; BMW is building it from our design, BOM and logistics plan.', 'UNDER CONSTRUCTION', BASE + 'home/bmw-workspace.html', 'Read']
+    ['Alexa for the 3.1B people offline', 'One assistant in three tiers: a plain call, a screen, then the room.', 'CONCEPT', BASE + 'home/alexa-virtual-assistant.html', 'Read'],
+    ['BMW IT Research Center', 'Design delivered; physical workspace under construction by BMW.', 'DESIGN DELIVERED', BASE + 'home/bmw-workspace.html', 'Read']
   ];
 
   function stamp(s) {
@@ -120,7 +120,7 @@
       '</div>' +
       '<nav class="pc-actions" aria-label="Next moves">' +
         '<a class="pc-btn pc-btn--primary" href="' + BASE + 'index.html#work">See my work</a>' +
-        '<a class="pc-btn" href="' + BASE + 'home/contact.html#book" data-open="booking">Book a call</a>' +
+        '<a class="pc-btn" href="' + BASE + 'home/contact.html#book" data-open="booking" data-booking-label="Book a call"><span class="booking-cta-book">Book a call</span><span class="booking-cta-request">Request a call</span></a>' +
         '<a class="pc-btn" href="' + RESUME + '" target="_blank" rel="noopener">R\u00E9sum\u00E9</a>' +
         '<button type="button" class="pc-btn" data-pc-go="now">What I\u2019m on now</button>' +
       '</nav>' +

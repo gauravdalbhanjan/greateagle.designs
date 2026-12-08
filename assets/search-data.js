@@ -21,8 +21,8 @@
       title: 'OPEX Allocation Tool - Reviewing resources',
       desc: 'From chasing data across tabs to making decisions faster.',
       cats: ['SaaS', 'Product', 'FinTech'],
-      metric: '94% faster — 9.7 hrs to 33 min',
-      chips: ['94% faster — 9.7 hrs to 33 min', 'Amazon', 'Enterprise'],
+      metric: '9.7 hrs → 33 mins',
+      chips: ['9.7 hrs → 33 mins', '94% efficient OPEX workflow', 'Amazon', 'Enterprise'],
       tags: ['opex', 'allocation', 'dashboard', 'finance', 'enterprise', 'amazon', 'verification', 'systems thinking', 'ux', 'product', 'research', 'efficiency', '300b', 'reporting']
     },
     {
@@ -31,8 +31,8 @@
       title: 'Alexa as a Customer Assistant',
       desc: 'A tiered voice assistant: a phone call, then a screen, then the room itself.',
       cats: ['Service Design', 'Voice UX', 'Industrial Design'],
-      metric: '3.1B reachable users',
-      chips: ['3.1B reachable users', 'Works on any phone', '3-tier service model'],
+      metric: '3.1B people offline · potential reach',
+      chips: ['3.1B people offline · potential reach', 'Works on any phone', '3-tier service model'],
       tags: ['alexa', 'voice', 'assistant', 'ambient', 'service design', 'tiered', 'conversational', 'ivr', 'phone', 'call', 'rural', 'farmer', 'agriculture', 'amazon', 'aws', 'humorphism', 'bee lamp', 'concept', 'industrial design', 'saas', 'accessibility', 'inclusion', 'next billion', 'business model']
     },
     {
@@ -325,8 +325,8 @@
       id: 'impact',
       keys: ['impact', 'results', 'outcome', 'metrics', 'numbers', 'achievements', 'best work', 'proud'],
       title: 'What kind of impact has Gaurav driven?',
-      answer: "Measurable outcomes on real products: 94% faster OPEX reviews (9.7 hrs → 33 min), a monthly report cycle collapsed to a 2-second live view, 40% faster production via a unified design system, and 72% higher user confidence on Sous Chef.",
-      chips: ['94% faster', '2-sec live view', '40% faster prod', '72% confidence']
+      answer: "Measurable outcomes on real products: 9.7 hours to about 33 minutes per change request (about 94% less time, estimated), a monthly report cycle collapsed to a 2-second live view, 40% faster production via a unified design system, and 72% higher user confidence on Sous Chef.",
+      chips: ['about 94% less time (est.)', '2-sec live view', '40% faster prod', '72% confidence']
     },
     {
       id: 'experience',
@@ -360,7 +360,7 @@
       id: 'sixsigma',
       keys: ['six sigma', 'sigma', 'green belt', 'white belt', 'process', 'quality', 'lean', 'efficiency', 'optimize', 'reengineering', 're-engineering'],
       title: 'Process & quality — Six Sigma',
-      answer: "Six Sigma Green Belt (and White Belt) — Gaurav applies DMAIC-style process re-engineering to cut waste and variation. This is the thinking behind measurable wins like a 94% reduction in OPEX review time and a 42% productivity gain from process redesign.",
+      answer: "Six Sigma Green Belt (and White Belt) — Gaurav applies DMAIC-style process re-engineering to cut waste and variation. This is the thinking behind measurable wins like about 94% less time on OPEX change requests, estimated, and a 42% productivity gain from process redesign.",
       chips: ['Six Sigma Green Belt', 'DMAIC', 'Process re-engineering', '42% productivity']
     },
     {
@@ -402,11 +402,11 @@
     opex: {
       name: 'OPEX Allocation Tool (Amazon)', href: 'home/opex-allocation.html',
       one: 'a verification-first finance dashboard that put every decision-critical number on one screen',
-      pain: 'analysts were losing ~9.7 hours per review chasing context across tabs and reconciling numeric IDs by hand',
+      pain: 'analysts were losing about 9.7 hours per person per change request chasing context across tabs and reconciling numeric IDs by hand',
       insight: 'the real barrier was opaque data, not the layout \u2014 so surface the context instead of asking people to go find it',
       decision: 'he replaced raw numeric IDs with natural-language names right in the table',
       whyNot: 'tooltips on hover were the obvious fix, but that still leaves a lookup step on every single row',
-      impact: '94% faster reviews \u2014 9.7 hours down to 33 minutes',
+      impact: '9.7 hours → about 33 minutes per change request (about 94% less time, estimated)',
       keys: ['opex', 'allocation', 'finance', 'fintech', 'dashboard', 'amazon', 'verification', 'reporting', 'tabs', 'budget']
     },
     'sous-chef': {

@@ -32,6 +32,8 @@
   // from /api/availability so the server stays the source of truth.
   var DEMO_CFG = { tz: 'America/Los_Angeles', days: [1, 2, 3, 4, 5], startHour: 8, endHour: 18, slotMinutes: 30, minNoticeHours: 12, horizonDays: 14 };
   var MAX_MSG = 2000;
+  var BOOKING_CACHE_KEY = 'ged:booking-availability:v1';
+  var BOOKING_CACHE_MS = 5 * 60 * 1000;                 // short-lived status cache; the head bootstrap still confirms once per page
 
   var script = document.currentScript;
   var BASE = (script && script.src) ? script.src.replace(/assets\/connect\.js.*$/, '') : '/';
@@ -56,6 +58,90 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  /* ── Booking availability ──
+     The scheduler is the source of truth. If its availability endpoint is
+     down, every booking CTA becomes "Request a call" and opens the contact
+     form instead. The nav bootstrap and this script share one request per
+     page load; the status is also cached briefly for fallback paths. */
+  var initialState = document.documentElement.getAttribute('data-booking');
+  var bookingAvailable = initialState === 'available' ? true : initialState === 'unavailable' ? false : null;
+
+  function readAvailabilityCache() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem(BOOKING_CACHE_KEY) || 'null');
+      if (!v || typeof v.available !== 'boolean' || Date.now() - v.at > BOOKING_CACHE_MS) {
+        sessionStorage.removeItem(BOOKING_CACHE_KEY);
+        return null;
+      }
+      return v.available;
+    } catch (e) { return null; }
+  }
+  function writeAvailabilityCache(available) {
+    try { sessionStorage.setItem(BOOKING_CACHE_KEY, JSON.stringify({ available: !!available, at: Date.now() })); } catch (e) {}
+  }
+  function ctaTextNode(el) {
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return n;
+    }
+    return null;
+  }
+  function syncBookingCtas() {
+    var fallback = bookingAvailable === false;
+    document.querySelectorAll('[data-open="booking"]').forEach(function (el) {
+      // Structured CTAs are swapped by CSS from <html data-booking>, so their
+      // label is correct before this script runs.
+      if (el.querySelector('.booking-cta-book, .booking-cta-request')) return;
+      if (!el.hasAttribute('data-booking-label')) {
+        var original = ctaTextNode(el);
+        el.setAttribute('data-booking-label', original ? original.nodeValue.trim() : 'Book a call');
+      }
+      var label = fallback ? 'Request a call' : el.getAttribute('data-booking-label');
+      var node = ctaTextNode(el);
+      if (!node) { node = document.createTextNode(''); el.appendChild(node); }
+      var m = node.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/);
+      var next = (m ? m[1] : '') + label + (m ? m[2] : '');
+      if (node.nodeValue !== next) node.nodeValue = next;
+    });
+  }
+  function setBookingAvailability(available) {
+    var next = !!available;
+    var changed = bookingAvailable !== next;
+    bookingAvailable = next;
+    document.documentElement.setAttribute('data-booking', next ? 'available' : 'unavailable');
+    syncBookingCtas();
+    if (changed) {
+      try { window.dispatchEvent(new CustomEvent('ged:bookingavailability', { detail: { available: next } })); } catch (e) {}
+    }
+  }
+  function probeBookingAvailability(force) {
+    if (!force && window.__gedBookingBootstrap) {
+      return window.__gedBookingBootstrap.then(function (ok) {
+        setBookingAvailability(ok);
+        return ok;
+      });
+    }
+    if (!force) {
+      var cached = readAvailabilityCache();
+      if (cached !== null) { setBookingAvailability(cached); return Promise.resolve(cached); }
+    }
+    // The standalone local preview uses the scheduler's explicitly labelled
+    // demo data, so booking remains testable without a deployed API.
+    if (IS_LOCAL) { setBookingAvailability(true); return Promise.resolve(true); }
+    return fetch(BASE + 'api/availability', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        var ok = !!(j && j.config && Array.isArray(j.busy));
+        writeAvailabilityCache(ok);
+        setBookingAvailability(ok);
+        return ok;
+      })
+      .catch(function () {
+        writeAvailabilityCache(false);
+        setBookingAvailability(false);
+        return false;
+      });
+  }
 
   /* ── Dialog shell (native <dialog>: focus trap, Esc, backdrop) ── */
   function makeDialog(id, label) {
@@ -145,19 +231,23 @@
       function done() {
         var to = esc(email.value.trim());
         form.outerHTML = '<div class="gc-done" tabindex="-1">' + '<span class="gc-done-ico">' + ICON.check + '</span>' +
-          '<h3>Message sent</h3><p>Thanks. I\u2019ll reply to <strong>' + to + '</strong>.</p></div>';
+          '<h3>Message submitted</h3><p>Thanks. Your message was submitted through Google Forms. I\u2019ll reply to <strong>' + to + '</strong> once I receive it.</p></div>';
         if (onDone) onDone();
       }
     });
   }
   var contactN = 0;
-  function openContact(opener) {
+  function openContact(opener, requestCall) {
     var d = makeDialog('gcContact', 'Contact');
     var body = d.querySelector('.gc-body');
     var idp = 'gcc' + (++contactN);
-    body.innerHTML = '<p class="gc-eyebrow">Contact</p><h2 class="gc-title">Let\u2019s talk</h2>' +
-      '<p class="gc-lead">Send a message and I\u2019ll get back to you. Prefer a call? ' +
-      '<button type="button" class="gc-link" data-open="booking">Book a session</button>.</p>' + contactFormHTML(idp);
+    var title = requestCall ? 'Request a call' : 'Let\u2019s talk';
+    var lead = requestCall
+      ? 'Send a few times that work for you, and I\u2019ll reply to arrange the call.'
+      : 'Send a message and I\u2019ll get back to you.' +
+        (bookingAvailable === false ? '' : ' Prefer a call? <button type="button" class="gc-link" data-open="booking">Book a session</button>.');
+    body.innerHTML = '<p class="gc-eyebrow">Contact</p><h2 class="gc-title">' + title + '</h2>' +
+      '<p class="gc-lead">' + lead + '</p>' + contactFormHTML(idp);
     wireContact(body.querySelector('form'), function () { var x = body.querySelector('.gc-done'); if (x) x.focus(); });
     openDialog(d, opener);
     var first = body.querySelector('input[name="name"]'); if (first) first.focus();
@@ -220,6 +310,8 @@
       })
       .catch(function (e) {
         if (IS_LOCAL) return { demo: true, cfg: DEMO_CFG, busy: demoBusy(DEMO_CFG, now), now: now };
+        writeAvailabilityCache(false);
+        setBookingAvailability(false);
         throw e;
       });
   }
@@ -256,7 +348,10 @@
       state.sel = first;
       state.month = new Date(state.days[first].date.getFullYear(), state.days[first].date.getMonth(), 1);
       renderShell();
-    }).catch(function () { renderEmpty('Online booking isn\u2019t available right now.'); });
+    }).catch(function () {
+      if (!IS_LOCAL) { writeAvailabilityCache(false); setBookingAvailability(false); }
+      renderEmpty('Online booking isn\u2019t available right now.');
+    });
 
     function renderEmpty(msg) {
       body.innerHTML = head() + '<div class="gc-empty"><p>' + esc(msg) + '</p>' +
@@ -387,13 +482,24 @@
   }
 
   /* ── Delegated openers + footer links ── */
+  function requestBooking(opener) {
+    if (bookingAvailable === false) { openContact(opener, true); return; }
+    if (bookingAvailable === null) {
+      probeBookingAvailability().then(function (ok) {
+        if (ok) openBooking(opener); else openContact(opener, true);
+      });
+      return;
+    }
+    openBooking(opener);
+  }
+
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-open="contact"],[data-open="booking"]');
     if (!t) return;
     e.preventDefault();
     var open = document.querySelector('dialog.gc-dialog[open]');
     if (open) open.close();
-    if (t.dataset.open === 'contact') openContact(t); else openBooking(t);
+    if (t.dataset.open === 'contact') openContact(t); else requestBooking(t);
   });
 
   function addFooterLinks() {
@@ -401,9 +507,12 @@
     document.querySelectorAll('footer .footer-links, #footerConnect ul').forEach(function (ul) {
       if (ul.querySelector('[data-open="booking"]')) return;
       var li = document.createElement('li');
-      li.innerHTML = '<a href="' + BASE + 'home/contact.html#book" data-open="booking">Book a session</a>';
+      li.innerHTML = '<a href="' + BASE + 'home/contact.html#book" data-open="booking" data-booking-label="Book a session">' +
+        '<span class="booking-cta-book">Book a session</span>' +
+        '<span class="booking-cta-request">Request a call</span></a>';
       ul.appendChild(li);
     });
+    syncBookingCtas();
   }
   function mountInline() {
     document.querySelectorAll('[data-contact-inline]').forEach(function (host, i) {
@@ -411,13 +520,23 @@
       host.innerHTML = contactFormHTML('gci' + i);
       wireContact(host.querySelector('form'), function () { var x = host.querySelector('.gc-done'); if (x) x.focus(); });
     });
-    if (location.hash === '#book') openBooking();
   }
-  window.addEventListener('hashchange', function () { if (location.hash === '#book' && !document.querySelector('#gcBooking[open]')) openBooking(); });
-  function start() { addFooterLinks(); mountInline(); }
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#book' && !document.querySelector('#gcBooking[open]')) requestBooking();
+  });
+  function start() {
+    addFooterLinks();
+    mountInline();
+    probeBookingAvailability().then(function () {
+      if (location.hash === '#book') requestBooking();
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   window.GED = window.GED || {};
   window.GED.openContact = function () { openContact(); };
-  window.GED.openBooking = function () { openBooking(); };
+  window.GED.openBooking = function () { requestBooking(); };
+  window.GED.syncBookingCtas = syncBookingCtas;
+  window.GED.bookingAvailable = function () { return bookingAvailable; };
+  window.GED.probeBookingAvailability = function () { return probeBookingAvailability(true); };
 })();

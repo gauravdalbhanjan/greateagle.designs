@@ -194,7 +194,7 @@
             '<p style="margin:0 0 12px">Open to work &middot; Seattle, WA &middot; Mon\u2013Fri, 8am\u20136pm PT.</p>' +
             '<div style="display:flex;flex-wrap:wrap">' +
               '<a class="ged-line" href="' + BASE + 'home/contact.html" data-open="contact">' + ICONS.mail + 'Contact</a>' +
-              '<a class="ged-line" href="' + BASE + 'home/contact.html#book" data-open="booking">' + ICONS.mail + 'Book a session</a>' +
+              '<a class="ged-line" href="' + BASE + 'home/contact.html#book" data-open="booking" data-booking-label="Book a session">' + ICONS.mail + '<span class="booking-cta-book">Book a session</span><span class="booking-cta-request">Request a call</span></a>' +
               '<a class="ged-line" href="tel:+17373289917">' + ICONS.phone + 'Call</a>' +
             '</div></div>' +
         '</div>' +
@@ -227,6 +227,7 @@
     content.innerHTML = RENDER[view](records || null);
     content.scrollTop = 0;
     scrambleAll(content);
+    if (window.GED && window.GED.syncBookingCtas) window.GED.syncBookingCtas();
   }
   /* Light inline markup: **bold** → <strong>. */
   function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }

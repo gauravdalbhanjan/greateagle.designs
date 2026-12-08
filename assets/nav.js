@@ -48,6 +48,44 @@
   }
   var activeId = pageActiveId();
 
+  /* ─── Booking availability bootstrap ────────────────────────────
+     Runs while the body is still being parsed, before the header is built.
+     Non-local pages start in the safe request state, so a broken
+     "Book a call" never flashes before the API responds.
+     The result is cached briefly and shared with connect.js so one
+     page load makes at most one availability request. */
+  (function () {
+    var KEY = 'ged:booking-availability:v1';
+    function publish(available) {
+      html.setAttribute('data-booking', available ? 'available' : 'unavailable');
+      try { window.dispatchEvent(new CustomEvent('ged:bookingavailability', { detail: { available: !!available } })); } catch (e) {}
+    }
+    function writeCache(available) {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ available: !!available, at: Date.now() })); } catch (e) {}
+    }
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      publish(true);
+      window.__gedBookingBootstrap = Promise.resolve(true);
+      return;
+    }
+    // Safe default for every non-local page load. A cached success is not
+    // enough to show "Book a call": only a fresh API response restores it.
+    publish(false);
+    window.__gedBookingBootstrap = fetch(BASE + 'api/availability', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        var ok = !!(j && j.config && Array.isArray(j.busy));
+        writeCache(ok);
+        publish(ok);
+        return ok;
+      })
+      .catch(function () {
+        writeCache(false);
+        publish(false);
+        return false;
+      });
+  })();
+
   function linkHtml(l) {
     var on = l.id === activeId;
     return '<a href="' + l.href + '" data-nav="' + l.id + '"' + (on ? ' class="active" aria-current="page"' : '') + '>' + l.label + '</a>';
@@ -77,6 +115,12 @@
   var SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
   var BOOK = BASE + 'home/contact.html#book';
 
+  function bookingCtaHtml(label, cls) {
+    return '<a href="' + BOOK + '" class="' + cls + '" data-open="booking" data-booking-label="' + label + '">' +
+      '<span class="booking-cta-book">' + label + '</span>' +
+      '<span class="booking-cta-request">Request a call</span></a>';
+  }
+
   function build() {
     var wrap = document.createElement('div');
     wrap.innerHTML =
@@ -88,7 +132,7 @@
         '<div class="header-actions">' +
           '<button type="button" class="header-search-btn" id="cmdPaletteOpen" aria-label="Open command palette" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">' + SEARCH + '<span>Search</span><kbd id="cmdKbd">Ctrl K</kbd></button>' +
           '<button type="button" class="header-theme-btn" id="navThemeToggle" aria-label="Switch mode">' + MOON + SUN + '</button>' +
-          '<a href="' + BOOK + '" class="btn btn-primary header-cta" data-open="booking">Book a call</a>' +
+          bookingCtaHtml('Book a call', 'btn btn-primary header-cta') +
           '<button type="button" class="header-mobile-menu" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-sheet"><span></span><span></span><span></span></button>' +
         '</div></div></header>' +
       '<div class="mobile-sheet" id="mobile-sheet" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Navigation">' +
@@ -101,7 +145,7 @@
 
             '<button type="button" class="mobile-sheet-link" id="sheetTheme">' + ICO('mode') + '<span>Switch mode</span></button>' +
             '<a href="' + RESUME + '" target="_blank" rel="noopener">' + ICO('resume') + '<span>R&eacute;sum&eacute;</span></a>' +
-            '<a href="' + BOOK + '" class="btn btn-primary" data-open="booking">Book a call</a>' +
+            bookingCtaHtml('Book a call', 'btn btn-primary') +
           '</nav></div></div>' +
       '<div class="cmd-backdrop" id="cmdBackdrop" aria-hidden="true"></div>' +
       '<div class="cmd-palette" id="cmdPalette" tabindex="-1" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true">' +
@@ -262,9 +306,9 @@
     function build() {
       cmds = [
         { g: 'Actions', icon: '\u2193', label: 'Download r\u00e9sum\u00e9', hint: 'PDF', run: function () { window.open(RESUME, '_blank', 'noopener'); } },
-        { g: 'Actions', icon: '\u260E', label: 'Book a call', hint: '30 min', run: function () {
+        { g: 'Actions', icon: '\u260E', label: document.documentElement.getAttribute('data-booking') === 'unavailable' ? 'Request a call' : 'Book a call', hint: document.documentElement.getAttribute('data-booking') === 'unavailable' ? 'Contact' : '30 min', run: function () {
             var el = document.querySelector('.header-cta[data-open="booking"]');
-            if (el) el.click(); else location.href = BOOK; } },
+            if (el) el.click(); else if (window.GED && window.GED.openBooking) window.GED.openBooking(); else location.href = BOOK; } },
         { g: 'Actions', icon: '\u2709', label: 'Copy email', hint: EMAIL, run: function () {
             copyText(EMAIL); } },
         { g: 'Actions', icon: '\u25D0', label: 'Switch mode', hint: 'Light / dark', run: toggleTheme },
@@ -349,6 +393,11 @@
       if (!skipFocus && opener && opener.focus) opener.focus();
     }
     function isOpen() { return palette.classList.contains('open'); }
+
+    /* Availability can resolve while the palette is open; refresh its action. */
+    window.addEventListener('ged:bookingavailability', function () {
+      if (isOpen()) { build(); render(input.value); }
+    });
 
     if (openBtn) openBtn.addEventListener('click', open);
     backdrop.addEventListener('click', function () { shut(); });

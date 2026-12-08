@@ -30,6 +30,7 @@ window.CASE_STUDY = {
       },
       blocks: [
         { type: "text", text: "A countertop device, prototyped and piloted with 25 people. The idea that survived: **select what you can cook, don\u2019t search.**" },
+        { type: "reflection", actions: [{ label: "Try SousChef Lite \u2014 no account needed", href: "https://souschef.greateagledesigns.com/", external: true }] },
         {
           type: "figures", wide: true,
           items: [
@@ -176,7 +177,7 @@ window.CASE_STUDY = {
               parked: ["ai", "pro"]
             },
             nodes: {
-              you: { name: "You", sub: "guest access", what: "Uses SousChef Lite with no account.", rule: "\u201CSousChef Lite \u2014 Guest access\u201D is the main button; sign-in is locked for Pro.", test: "The app asks once a day, not on every reload." },
+              you: { name: "You", sub: "guest access", what: "Uses SousChef Lite with no account.", rule: "\u201CTry SousChef Lite \u2014 no account needed\u201D is the main button; Pro sign-in sits below it.", test: "The app asks once a day, not on every reload." },
               screens: { name: "Screens", sub: "Menu, Pantry, Scan, Routine, Events, Cart, Settings", what: "A floating tab bar on phones; a side rail from 900 px.", rule: "Suggest, don\u2019t decide: every filter read from your request is shown as a chip you can remove." },
               guardrails: { name: "Guardrails", sub: "every result passes through", what: "A layer every result passes through before it reaches a screen.", rule: "The app never says \u201Csafe\u201D. It gives the official temperature and its source.", test: "Guardrails, images, steps, filters, exports and deployment are tested before every release (92 tests)." },
               api: { name: "Local API", sub: "api.js, runs in the browser", what: "The app\u2019s \u201CAPI\u201D is a module inside the browser.", rule: "No server, so there is nothing to breach, scale or pay for.", test: "Cost to run: $0. It is a static site." },
@@ -324,7 +325,7 @@ window.CASE_STUDY = {
         {
           type: "reflection",
           principle: "My best AI decision was knowing when not to ship it. Guardrails are UX: a clear refusal with a source earns more trust than a confident guess.",
-          actions: [{ label: "Try SousChef Lite", href: "https://souschef.greateagledesigns.com/", external: true }],
+          actions: [{ label: "Try SousChef Lite \u2014 no account needed", href: "https://souschef.greateagledesigns.com/", external: true }],
           nextSheet: { label: "Alexa as a Scalable Customer Assistant", href: "alexa-virtual-assistant.html" }
         }
       ]

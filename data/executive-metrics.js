@@ -212,8 +212,8 @@ window.CASE_STUDY = {
           type: "results", wide: true,
           items: [
             { segment: "User",         stat: "10 hrs",     line: "Saved every month, per manager. No more building decks by hand." },
-            { segment: "Business",     stat: "120%",       line: "Teams already gave 100% to customers. The dashboard added another 20%." },
-            { segment: "Organization", stat: "One source", line: "One source of truth for the whole org, with the same numbers for everyone." }
+            { segment: "Business",     stat: "One dashboard", line: "Every team reports with the same metrics, defined the same way, in the same place." },
+            { segment: "Organization", stat: "One truth",     line: "One source of truth for the whole org, with the same numbers for everyone." }
           ]
         },
         { type: "fieldNote", text: "This is the key that connects our organization to an intuitive experience.", cite: "Senior project manager" }

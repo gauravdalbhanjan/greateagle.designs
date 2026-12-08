@@ -52,6 +52,12 @@
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Booking CTAs are rendered from the bootstrap state on <html> before the
+   page body paints. Unknown availability uses the safe request path. */
+.booking-cta-request { display: none; }
+html[data-booking="unavailable"] .booking-cta-book { display: none; }
+html[data-booking="unavailable"] .booking-cta-request { display: inline; }
+
 [data-theme="dark"] {
   --bg:            #180a08;
   --bg-secondary:  #220d0a;
