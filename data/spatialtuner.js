@@ -44,8 +44,8 @@ window.CASE_STUDY = {
     {
       nav: "Try it",
       label: "Try it",
-      heading: "Tune the room.",
-      text: "Start opens the demo full screen. Set it up once, then turn the dial to scan. Use headphones: left and right carry direction. Everything runs in your browser, with no server.",
+      heading: "Test the real parts.",
+      text: "The demo uses only what a browser can really do: the camera, its light level and flashlight, face detection on the device, the phone\u2019s direction sensor, vibration and voice. Start opens it full screen and asks for permissions first.",
       blocks: [
         {
           type: "demo", wide: true, id: "spatialtuner",
@@ -55,9 +55,9 @@ window.CASE_STUDY = {
         {
           type: "foot",
           lines: [
-            "Distances are simulated in this prototype and labelled \u201CSimulated\u201D on screen, including over the live camera feed. Face detection and the light check are real.",
-            "Camera frames and speech stay on this device. Face detection (MediaPipe) is served from this site and loads only when the front camera is in use.",
-            "Without camera or microphone permission, or on a desktop, the simulated practice room runs every mode."
+            "No distances: browsers can\u2019t measure depth, so the prototype doesn\u2019t show any. The direction tone follows the phone\u2019s real gyroscope.",
+            "If something isn\u2019t allowed or isn\u2019t supported, the demo says so once, with the reason, and shows it as Not available. Nothing is imitated.",
+            "Camera frames and speech stay on this device. Face detection (MediaPipe) is served from this site and loads only for a front or unlabelled camera."
           ]
         }
       ]
@@ -154,7 +154,8 @@ window.CASE_STUDY = {
         {
           type: "foot",
           lines: [
-            "Browser limitation: speechSynthesis output can\u2019t be routed through Web Audio, so the \u201Cradio voice\u201D for hazards is approximated by a narrow-band static burst before the warning. A native build would filter the voice itself."
+            "Design intent vs prototype: the radio-filtered hazard voice needs a native build. Browsers can\u2019t route spoken voice through Web Audio, so the prototype plays a plain warning tone and an unfiltered spoken warning.",
+            "The distance mapping above is the design. The browser prototype can\u2019t measure distance, so its tone follows the phone\u2019s real direction instead."
           ]
         }
       ]
@@ -230,7 +231,7 @@ window.CASE_STUDY = {
       nav: "Fallback",
       label: "Fallback state machine",
       heading: "When the rear camera fails, guidance pauses before it moves.",
-      text: "The prototype runs this state machine. In the practice room, the Room light, Phone has a flashlight and \u201CTest: back camera stops working\u201D controls drive each transition.",
+      text: "The prototype runs the real parts of this design: the flashlight switches on from the camera\u2019s measured light level, and the front-camera gate uses on-device face detection and the gyroscope. Close-range guidance (S4) needs distance sensing, which the browser prototype doesn\u2019t have.",
       blocks: [
         {
           type: "stateMachine", wide: true, id: "6.1",
@@ -241,7 +242,7 @@ window.CASE_STUDY = {
             { id: "S2", name: "Rear RGB + torch", desc: "Low light, torch on. The thermal clock starts." },
             { id: "S3", name: "Front: orientation gate", kind: "alert", desc: "Forward cues are blocked. Spoken corrections only." },
             { id: "S4", name: "Front: close range", desc: "Aligned with the path. Guidance within 1 m only." },
-            { id: "S5", name: "Sandbox", kind: "safe", desc: "No camera, permission denied or desktop. Every mode is simulated." }
+            { id: "S5", name: "No camera", kind: "safe", desc: "Permission denied or no camera. Guidance is off, and the reason is said once." }
           ],
           transitions: [
             { from: "S1", to: "S2", when: "luminance stays below the threshold for 0.5 s and the phone has a torch" },
