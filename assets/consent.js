@@ -15,6 +15,10 @@
 (function () {
   'use strict';
 
+  // The walkthrough loads the homepage in a same-origin preview iframe. Never
+  // count that synthetic page view as a second visitor session.
+  if (window !== window.top) return;
+
   var CLARITY_ID = 'yinapwzkcu';
   if (window.__gedClarityLoaded) return;
   window.__gedClarityLoaded = true;

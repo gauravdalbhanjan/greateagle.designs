@@ -5,71 +5,54 @@
 (function () {
   'use strict';
 
-  /* ─── Walkthrough step overrides (applied before inline script initialises) ── */
+  /* ─── Walkthrough step overrides (applied before tour.js initialises) ──
+   The preview stage is a same-origin iframe, so these selectors are resolved
+   against the live homepage document inside that iframe. */
   window.GED_STEP_OVERRIDES = [
-    { sel: '#cmdPaletteOpen', name: 'Search', above: false,
-      title: 'Command palette',
-      body: 'Press Ctrl K (or \u2318K) to jump anywhere: open a case study, download the r\u00e9sum\u00e9, book a call or switch mode.',
-      hint: 'Click it, or use the shortcut.',
-      readouts: [['ROUTES', '\u221E'], ['SPEED', 'INSTANT']] },
-    { sel: '#navThemeToggle', name: 'Mode',
+    { sel: '#cmdPaletteOpen', panelSel: '#cmdPalette', listSel: '#cmdList', palette: true, name: 'Search',
+      title: 'Search & command palette',
+      body: 'Open the command palette, then scroll to morph the live page from desktop to phone width. The palette stays open while the layout responds.',
+      hint: 'Scroll to morph. Click Next when you are ready.',
+      readouts: [['ROUTES', '\u221E'], ['PREVIEW', 'LIVE']] },
+    { sel: '#navThemeToggle', name: 'Theme',
       title: 'Light or dark mode',
       body: "Switch the site's look to whatever is easier on your eyes. It remembers your choice.",
-      hint: 'Click to toggle.',
+      hint: 'Scroll to morph the live header.',
       readouts: [['LUMENS', '72%', 0.72], ['MODE', 'DUAL']] },
-    { sel: '.hero-h1', name: 'Who I am',
-      title: 'Product designer',
-      body: 'I research, design, build and ship. Ex-Amazon, ex-BMW, open to work in Seattle.',
-      hint: 'The proof numbers sit just below.',
-      readouts: [['ID', 'GD-01'], ['STATUS', 'OPEN']] },
-    { sel: '#work .section-title', name: 'Featured work',
-      title: 'Four case studies',
-      body: 'Enterprise tools, a privacy-first consumer app, a voice service and a spatial redesign. Each card opens the full story.',
-      hint: 'Click any card to read it.',
-      readouts: [['PROJECTS', '04'], ['ACCESS', 'GRANTED']] },
-    { sel: '#moreWorkFilters', name: 'More work', above: true,
-      title: 'Filter the rest',
-      body: 'Browse every project by discipline: Enterprise & FinTech, Product & UX, or Industrial & Spatial.',
-      hint: 'Pick a filter.',
-      readouts: [['TOTAL', '07'], ['FILTER', 'ON']] },
-    { sel: '#built .section-title', name: 'Built by me', above: true,
-      title: 'Built and shipped',
-      body: 'A live app, a free Chrome extension and an essay, all made by me.',
-      hint: 'Open any of them.',
-      readouts: [['SHIPPED', '03'], ['STATUS', 'LIVE']] },
-    { sel: '.contact-title', name: 'Contact', above: true,
-      title: 'Get in touch',
-      body: 'Book a 30-minute call, email, LinkedIn or download the r\u00e9sum\u00e9.',
-      hint: 'Every option is right here.',
-      readouts: [['UPLINK', 'LIVE'], ['ENC', 'AES']] }
-  ];
-  /* Phones: fewer steps, each aimed at something visible on a small screen. */
-  if (window.matchMedia('(max-width: 600px)').matches) window.GED_STEP_OVERRIDES = [
-    { sel: '#mobileMenuBtn', name: 'Menu',
-      title: 'Menu',
-      body: 'Pages, search, light or dark mode, the r\u00e9sum\u00e9 and this tour all live here.',
-      hint: 'Tap it any time.',
-      readouts: [['ROUTES', '09'], ['MODE', 'DUAL']] },
-    { sel: '.hero-h1', name: 'Who I am',
-      title: 'Product designer',
-      body: 'I research, design, build and ship. Ex-Amazon, ex-BMW, open to work in Seattle.',
-      hint: 'The proof numbers sit just below.',
-      readouts: [['ID', 'GD-01'], ['STATUS', 'OPEN']] },
-    { sel: '#featuredGrid .work-card', name: 'Featured work',
-      title: 'Four case studies',
-      body: 'Each card plays a short clip as it reaches the middle of the screen. Tap one for the full story.',
-      hint: 'Scroll to see all four.',
-      readouts: [['PROJECTS', '04']] },
-    { sel: '#moreWorkFilters', name: 'More work',
-      title: 'Filter the rest',
-      body: 'Every project, by discipline.',
-      hint: 'Pick a filter.',
-      readouts: [['TOTAL', '07']] },
-    { sel: '.contact-title', name: 'Contact',
-      title: 'Get in touch',
-      body: 'Book a 30-minute call, email, LinkedIn or download the r\u00e9sum\u00e9.',
-      hint: 'Every option is right here.',
-      readouts: [['UPLINK', 'LIVE']] }
+    { sel: '#featuredGrid', name: 'Featured work',
+      title: 'Featured work, from desktop to phone',
+      body: 'Scroll to move through OPEX, SousChef Lite, Alexa and BMW while the real grid responds to the preview width.',
+      hint: 'Scroll to morph and move through the four cards.',
+      targets: [
+        '#featuredGrid .work-card[href="home/opex-allocation.html"]',
+        '#featuredGrid .work-card[href="home/sous-chef-device.html"]',
+        '#featuredGrid .work-card[href="home/alexa-virtual-assistant.html"]',
+        '#featuredGrid .work-card[href="home/bmw-workspace.html"]'
+      ],
+      readouts: [['PROJECTS', '04'], ['GRID', 'LIVE']] },
+    { sel: '#moreWorkFilters', name: 'Work filters',
+      title: 'One grid, five live filters',
+      body: 'Keep scrolling to cycle All, Product & UX, Enterprise & FinTech, AI & Privacy, and Industrial & Spatial. Each tab is clicked in the live page.',
+      hint: 'Scroll to morph and cycle all five filters.',
+      targets: [
+        '#moreWorkFilters .filter-btn[data-filter="all"]',
+        '#moreWorkFilters .filter-btn[data-filter="product"]',
+        '#moreWorkFilters .filter-btn[data-filter="fintech"]',
+        '#moreWorkFilters .filter-btn[data-filter="ai"]',
+        '#moreWorkFilters .filter-btn[data-filter="spatial"]'
+      ],
+      filterCycle: true,
+      chips2: ['All', 'Product & UX', 'Enterprise & FinTech', 'AI & Privacy', 'Industrial & Spatial'],
+      readouts: [['VIEWS', '05'], ['FILTER', 'LIVE']] },
+    { sel: '#moreWorkGrid', name: 'Case studies',
+      title: 'Deep-dive case studies',
+      body: 'Scroll to move between Executive Metrics and the FP&A Design System while the project grid responds to the narrower preview.',
+      hint: 'Scroll to morph and switch case studies.',
+      targets: [
+        '#moreWorkGrid .work-card[href="home/executive-metrics.html"]',
+        '#moreWorkGrid .work-card[href="home/design-system-comment-panel.html"]'
+      ],
+      readouts: [['FILES', '02'], ['ACCESS', 'GRANTED']] }
   ];
 
 
